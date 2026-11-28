@@ -7,6 +7,7 @@ Dueño: Joaquín Nachman. Es la fuente única: de acá salen la web, la web inst
 - La versión está en `VERSION` (formato `7.1.0`) y vale para la web, la web instalada y la APK.
 - **Los cambios se juntan y salen los lunes.** Se trabaja siempre en la rama `proxima`; nunca se sube directo a `main`.
 - Cada cambio se anota en `CAMBIOS.md`, debajo de `## Próxima versión`, en castellano rioplatense y sin tecnicismos.
+- Lo que Joaquín deja para más adelante va en `PENDIENTES.md`, que es una copia del doc `claude/claraboya-app-pendientes.md` del Proyecto Claraboya. Las dos tienen que decir lo mismo. Al empezar una tanda, leerlo.
 - Si el cambio es una herramienta o función nueva, subir el número del medio en `VERSION` (7.1.0 → 7.2.0), una sola vez por tanda.
   Si no se toca, al publicar se sube solo el último número.
 - Nunca escribir el número de versión a mano en las páginas: se usa `{{VERSION}}` y lo completa `scripts/build.mjs`.
