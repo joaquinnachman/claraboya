@@ -121,7 +121,7 @@ public class Nativo {
     void ir(long ms) {
         if (!activo()) return;
         try {
-            if (Build.VERSION.SDK_INT >= 26) mp.seekTo(Math.max(0, ms), MediaPlayer.SEEK_PREVIOUS_SYNC);
+            if (Build.VERSION.SDK_INT >= 26) mp.seekTo(Math.max(0, ms), MediaPlayer.SEEK_CLOSEST);
             else mp.seekTo((int) Math.max(0, ms));
         } catch (Exception e) { /* nada */ }
     }

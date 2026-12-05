@@ -369,8 +369,8 @@ public class ReproductorPlugin extends Plugin {
     @PluginMethod
     public void leer(PluginCall call) {
         final String src = call.getString("src", "");
-        final long off = Math.max(0, call.getLong("off", 0L));
-        final int len = (int) Math.max(0, Math.min(4L * 1024 * 1024, call.getLong("len", 0L)));
+        final long off = Math.max(0, largo(call, "off", 0L));
+        final int len = (int) Math.max(0, Math.min(4L * 1024 * 1024, largo(call, "len", 0L)));
         io.execute(() -> {
             JSObject r = new JSObject();
             try (InputStream in = abrir(src)) {
@@ -773,9 +773,9 @@ public class ReproductorPlugin extends Plugin {
 
     @PluginMethod public void nPlay(PluginCall call) { PlayService.propio = true; nat.correr(nat::play); call.resolve(); }
     @PluginMethod public void nPausa(PluginCall call) { nat.correr(nat::pausa); call.resolve(); }
-    @PluginMethod public void nIr(PluginCall call) { final long ms = call.getLong("ms", 0L); nat.correr(() -> nat.ir(ms)); call.resolve(); }
-    @PluginMethod public void nVelocidad(PluginCall call) { final float v = (float) Math.min(4, Math.max(0.25, call.getDouble("v", 1.0))); nat.correr(() -> nat.velocidad(v)); call.resolve(); }
-    @PluginMethod public void nVolumen(PluginCall call) { final float g = (float) Math.min(4, Math.max(1, call.getDouble("g", 1.0))); nat.correr(() -> nat.volumen(g)); call.resolve(); }
+    @PluginMethod public void nIr(PluginCall call) { final long ms = largo(call, "ms", 0L); nat.correr(() -> nat.ir(ms)); call.resolve(); }
+    @PluginMethod public void nVelocidad(PluginCall call) { final float v = (float) Math.min(4, Math.max(0.25, decimal(call, "v", 1.0))); nat.correr(() -> nat.velocidad(v)); call.resolve(); }
+    @PluginMethod public void nVolumen(PluginCall call) { final float g = (float) Math.min(4, Math.max(1, decimal(call, "g", 1.0))); nat.correr(() -> nat.volumen(g)); call.resolve(); }
 
     @PluginMethod
     public void nParar(PluginCall call) {
@@ -808,9 +808,9 @@ public class ReproductorPlugin extends Plugin {
         PlayService.sub = trunc(call.getString("sub", ""));
         PlayService.propio = Boolean.TRUE.equals(call.getBoolean("propio", false));
         PlayService.sonando = Boolean.TRUE.equals(call.getBoolean("sonando", false));
-        PlayService.pos = Math.max(0, call.getLong("pos", 0L));
-        PlayService.dur = Math.max(0, call.getLong("dur", 0L));
-        PlayService.vel = (float) Math.min(4, Math.max(0.25, call.getDouble("vel", 1.0)));
+        PlayService.pos = Math.max(0, largo(call, "pos", 0L));
+        PlayService.dur = Math.max(0, largo(call, "dur", 0L));
+        PlayService.vel = (float) Math.min(4, Math.max(0.25, decimal(call, "vel", 1.0)));
         PlayService.hayAnterior = Boolean.TRUE.equals(call.getBoolean("anterior", true));
         PlayService.haySiguiente = Boolean.TRUE.equals(call.getBoolean("siguiente", true));
         final Context ctx = getContext();
@@ -822,6 +822,18 @@ public class ReproductorPlugin extends Plugin {
     public void cerrarAviso(PluginCall call) {
         PlayService.parar(getContext());
         call.resolve();
+    }
+
+    /* Capacitor solo devuelve getLong si el número llegó como Long: un número chico de la página llega como
+       Integer y getLong daba el valor por defecto (0). Por eso cada salto iba al principio. Acá se acepta cualquier número. */
+    static long largo(PluginCall call, String k, long def) {
+        Object v = call.getData().opt(k);
+        return v instanceof Number ? ((Number) v).longValue() : def;
+    }
+
+    static double decimal(PluginCall call, String k, double def) {
+        Object v = call.getData().opt(k);
+        return v instanceof Number ? ((Number) v).doubleValue() : def;
     }
 
     static String trunc(String s) { return s == null ? "" : s.length() > 200 ? s.substring(0, 200) : s; }
