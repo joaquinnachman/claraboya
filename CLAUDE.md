@@ -26,13 +26,13 @@ Dueño: Joaquín Nachman. Es la fuente única: de acá salen la web, la web inst
 
 ## Qué hay
 - `web/index.html` + `style.css` + `main.js`: la página del estudio.
-- `web/herramientas/`: el selector y las 12 herramientas (01 Matriz de acordes … 10 Piano, 11 Grabador de ideas, 12 Entrenamiento de oído).
+- `web/herramientas/`: el selector y las 13 herramientas (01 Matriz de acordes … 10 Piano, 11 Grabador de ideas, 12 Entrenamiento de oído, 13 Reproductor).
   Herramienta nueva: sumarla al menú `.tn__tools` de todas las páginas, al selector, a `TOOL_NAMES` (tools.js), a `TOOLS` (app.js), al inicio de la app, al sitemap y a los textos que dicen cuántas son.
   - `assets/tools.js`: guardado local, copias, avisos, parámetros entre herramientas y `CB.saveFile` (en la APK guarda en Descargas/Claraboya).
   - `assets/pwa.js`: service worker y botón Instalar de la web.
   - `assets/app.js` + `app.css`: la interfaz de app (barra de arriba, barra de abajo, transiciones, botón atrás, pantalla encendida, aviso de versión nueva). Solo actúa con `<html data-app>`.
   - `assets/vendor/`: librerías servidas desde la web (React, jsPDF, html2canvas). Nada de CDNs: tiene que andar sin internet.
-- `web/app/` (Inicio) y `web/app/estudio/` (Estudio): pantallas propias de la app. Barra de abajo: Inicio, Afinador, Piano, Metrónomo, Estudio.
+- `web/app/` (Inicio) y `web/app/estudio/` (Estudio): pantallas propias de la app. El Reproductor está en la sección «Practicar y escuchar». Barra de abajo: Inicio, Afinador, Piano, Metrónomo, Estudio.
 - `web/bajar/`: la página para pasar la app (Android: APK; iPhone: agregar a inicio; compu: link). Es el link que comparte el botón «Pasale la app a un amigo» y el del QR del estudio. No va en la APK.
 - Rider técnico: los textos del PDF en otros idiomas están en `rider-tecnico/idiomas.js` (claves sin prefijo = textos fijos, `v_` = valores de las listas, `c_` = lo que escriben las plantillas). Para letras fuera del latín común se carga `assets/vendor/fonts/dejavu-sans*.ttf`. El stage plot del PDF se arma aparte (`.sp`, 960 × 540, claro).
   Ojo con html2canvas: la regla general `img { display:block }` le corre el texto para abajo; mientras saca la foto se agrega un estilo que la deshace.
@@ -41,6 +41,24 @@ Dueño: Joaquín Nachman. Es la fuente única: de acá salen la web, la web inst
   Cada idea tiene `capas` (`{ id, nombre, tipo, buf, dur, vol, mute, corrida }`; `corrida` en segundos). Las ideas de antes de la 7.3 traen el audio en `idea.buf`: se leen como una capa y se pasan al formato nuevo recién al sumarles otra, sin tocar el audio.
   La primera toma se graba con MediaRecorder (m4a); las capas, con un AudioWorklet (WAV) que arranca en un instante exacto del reloj de audio, y se les descuenta la demora del teléfono (`cbdev.grabador.latencia`, por teléfono, fuera de la copia).
   «Grabala en Claraboya»: abre wa.me con el mensaje y después comparte mezcla + capas sueltas con `CB.shareFiles` (en la APK, `agregarArchivo` de a pedazos + `compartirArchivos`).
+- Reproductor (`reproductor/reproductor.js`): abre cualquier audio. Reconoce el formato por los primeros 64 KB (`sniff`), no por la extensión.
+  Orden: en la APK, primero el reproductor de Android (`nCargar`…, lee del disco, sigue sonando al cambiar de herramienta); si no puede,
+  la página carga el archivo entero (hasta 150 MB) y lo prueba con `<audio>`; si tampoco, lo convierte a WAV con FFmpeg (`reproductor/conversor.js`, en un worker).
+  `audio` es una fachada con forma de `<audio>` sobre los dos motores (`useNat`).
+  - FFmpeg: `assets/vendor/ffmpeg-0.12.10/` (@ffmpeg/core 0.12.10, GPL, `LICENCIA.txt`). El .wasm (32 MB) va partido en 4 pedazos de 8 MB
+    (Netlify sirve mal archivos de más de 10 MB) y el worker los junta. No entra en la lista del service worker: se guarda recién cuando se usa.
+    Para actualizarlo: carpeta nueva con la versión en el nombre, `split -n 4 --numeric-suffixes=1 -a 1` y cambiar `BASE` en `conversor.js`.
+  - Parte Android: plugin propio de Capacitor en `app/reproductor/` (en `app/package.json` como `file:reproductor`, lo suma `npx cap sync`).
+    Su `AndroidManifest.xml` se junta solo con el de la app: permisos (audio, notificación, servicio de reproducción), el «Abrir con / Compartir»
+    de audios en `MainActivity` y el servicio `PlayService`. Por eso no hace falta tocar `app.yml` (que para la versión oficial se lee de `main`).
+    - Archivos: `rec:` (copias de lo que llega de otra app, en files/reproductor/recibidos), `uri:` (biblioteca, carpetas y archivos abiertos,
+      con permiso persistente) y `tmp:` (conversiones que manda la página de a pedazos). `preparar` da tamaño, cabecera y una ruta para
+      `Capacitor.convertFileSrc` (los `uri:` de hasta 150 MB se copian a la caché). Nunca se piden rangos (`Range`) al servidor interno.
+    - `PlayService`: notificación con controles, MediaSession, auriculares y llamadas. Pide el foco de audio solo cuando suena el reproductor
+      de Android (`propio`): si lo pidiera mientras suena la página, Android pausaría el `<audio>` del WebView al instante.
+    - Lo que llega de otra app: `app.js` (en cualquier página) lleva al Reproductor si hay recibidos o llega algo (`hayRecibidos`, eventos
+      `recibiendo`, `llegaron`, `abrir`); la página los toma con `tomarRecibidos`.
+  - Estado en `CB.draft('estado')` (cola, posición, velocidad…); lo abierto en el navegador (`web:`) no se guarda porque no se puede volver a leer.
 - Modo app: lo activa un script chico en el `<head>` de cada página si es la APK, la web instalada o `?app=1`.
   En iPhone y iPad no hay APK: la app es la web agregada a inicio (misma interfaz que Android). En Safari, `pwa.js` muestra un aviso con los pasos (`window.CBInstalar`).
   El `<meta name="viewport">` va antes de ese script, que le suma `viewport-fit=cover` en modo app. `?app=0` vuelve a la web común en esa pestaña.

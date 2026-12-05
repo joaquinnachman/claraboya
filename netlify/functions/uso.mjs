@@ -10,7 +10,7 @@ import { getStore } from '@netlify/blobs';
 const ORIGENES = new Set(['https://claraboyaestudio.netlify.app', 'https://localhost']);
 export const HERRAMIENTAS = new Set(['inicio', 'estudio', 'herramientas', 'matriz-de-acordes', 'brujula-armonica', 'hoja-de-ruta',
   'rider-tecnico', 'armador-de-setlists', 'calentamiento-vocal', 'afinador', 'metronomo', 'buscador-de-bpm', 'piano',
-  'grabador-de-ideas', 'entrenamiento-de-oido']);
+  'grabador-de-ideas', 'entrenamiento-de-oido', 'reproductor']);
 export const ACCIONES = new Set(['grabala-chat', 'grabala-audio', 'reservar']);
 export const PLATAFORMAS = new Set(['web', 'android', 'iphone', 'instalada']);
 

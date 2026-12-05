@@ -101,7 +101,8 @@ const precache = all.filter(u =>
   (u.startsWith('/herramientas/') || u.startsWith('/app/') ||
    u.startsWith('/fonts/') ||
    /^\/img\/(app-|icon-32|logo\.webp)/.test(u) ||
-   u === '/favicon.ico' || u === '/manifest.webmanifest')
+   u === '/favicon.ico' || u === '/manifest.webmanifest') &&
+  !u.startsWith('/herramientas/assets/vendor/ffmpeg-')   // el conversor del Reproductor pesa 32 MB: se guarda recién cuando se usa
 ).map(u => u.endsWith('/index.html') ? u.slice(0, -'index.html'.length) : u).sort();
 
 const hash = crypto.createHash('sha256');

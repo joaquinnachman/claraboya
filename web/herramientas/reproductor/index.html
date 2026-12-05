@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>!function(d,w){var s,a,L=location.search,q=/[?&]app=1(&|$)/.test(L),n=navigator,u=n.userAgent;try{s=w.sessionStorage;if(q||d.hasAttribute('data-app'))s.setItem('cbApp','1');if(/[?&]app=0(&|$)/.test(L))s.removeItem('cbApp')}catch(e){}a=d.hasAttribute('data-app')||q||!!w.Capacitor||!!(s&&s.getItem('cbApp')==='1');try{a=a||matchMedia('(display-mode: standalone)').matches||n.standalone===true}catch(e){}if(!a)return;d.setAttribute('data-app','');var v=document.querySelector('meta[name=viewport]');if(v){var c=v.content;if(c.indexOf('viewport-fit')<0)c+=', viewport-fit=cover';if(/iP(hone|ad|od)/.test(u)||/Mac/.test(u)&&n.maxTouchPoints>1)c+=', maximum-scale=1';v.content=c}var st=document.createElement('style');st.textContent='@view-transition{navigation:auto}';document.head.appendChild(st);function k(e,A){var t=s&&s.getItem('cbNav');if(!t&&A&&A.navigationType==='traverse'&&A.from&&A.entry&&A.entry.index<A.from.index)t='back';return t||'forward'}function z(t,y){if(t){t.types.add(y);[t.ready,t.finished,t.updateCallbackDone].forEach(function(p){p&&p.catch(function(){})})}}w.addEventListener('pageswap',function(e){z(e.viewTransition,k(e,e.activation))});w.addEventListener('pagereveal',function(e){z(e.viewTransition,k(e,w.navigation&&navigation.activation));try{s.removeItem('cbNav')}catch(x){}})}(document.documentElement,window)</script>
+<title>Reproductor de audio para todos los formatos · Herramientas de producción | Claraboya Estudio</title>
+<meta name="description" content="Abrí cualquier audio en el teléfono o la compu: los de WhatsApp, WAV de todo tipo, MP3, M4A, FLAC, AIFF, WMA, AMR y muchos más. Lo convierte si hace falta. Gratis, de Claraboya Estudio.">
+<link rel="canonical" href="https://claraboyaestudio.netlify.app/herramientas/reproductor/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#1F2426">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta property="og:site_name" content="Claraboya Estudio">
+<meta property="og:title" content="Reproductor de audio para todos los formatos · Herramientas de producción | Claraboya Estudio">
+<meta property="og:description" content="Abrí cualquier audio en el teléfono o la compu: los de WhatsApp, WAV de todo tipo, MP3, M4A, FLAC, AIFF, WMA, AMR y muchos más. Lo convierte si hace falta. Gratis, de Claraboya Estudio.">
+<meta property="og:url" content="https://claraboyaestudio.netlify.app/herramientas/reproductor/">
+<meta property="og:image" content="https://claraboyaestudio.netlify.app/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../../img/icon-32.png">
+<link rel="apple-touch-icon" href="../../img/app-180.png">
+<link rel="preload" href="../../fonts/bebas.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/mont-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../herramientas/assets/tools.css">
+<style>
+  .rp-player{ background:var(--ink-2); border-radius:6px; padding:clamp(16px,3vw,26px); display:grid; gap:10px; scroll-margin-top:calc(var(--tn-h, 64px) + 12px); }
+  .rp-now{ min-width:0; }
+  .rp-title{ margin:0; font:400 clamp(1.7rem,4.6vw,2.4rem)/.98 var(--display); letter-spacing:.01em; overflow-wrap:anywhere; }
+  .rp-player.is-empty .rp-title{ color:var(--faint); }
+  .rp-fmt{ margin:6px 0 0; color:var(--soft); font-size:.82rem; }
+  .rp-stat{ margin:2px 0 0; color:var(--rosa); font-size:.82rem; font-weight:600; }
+  .rp-stat.is-error{ color:var(--brick); }
+  #rpWave{ width:100%; height:84px; display:block; touch-action:none; cursor:pointer; margin-top:4px; }
+  .rp-times{ display:flex; justify-content:space-between; color:var(--faint); font-size:.78rem; font-variant-numeric:tabular-nums; margin-top:-4px; }
+  .rp-ctrl{ display:flex; align-items:center; justify-content:center; gap:clamp(6px,3vw,22px); }
+  .rp-ib{ width:50px; height:50px; border:0; border-radius:50%; background:transparent; color:var(--paper); display:grid; place-items:center; cursor:pointer; padding:0; }
+  .rp-ib svg{ width:30px; height:30px; fill:currentColor; }
+  .rp-ib:hover{ background:rgba(242,242,242,.07); }
+  .rp-ib:disabled{ opacity:.3; cursor:default; background:transparent; }
+  .rp-ib--play{ width:70px; height:70px; background:var(--bordo); }
+  .rp-ib--play:hover{ background:var(--bordo-2); }
+  .rp-ib--play svg{ width:40px; height:40px; }
+  .rp-ib--play:disabled{ background:var(--bordo); }
+  .rp-opts{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+  .rp-opts .btn.is-on{ background:var(--bordo); box-shadow:none; }
+  .rp-opts .rp-ib{ width:38px; height:38px; }
+  .rp-opts .rp-ib svg{ width:22px; height:22px; }
+  .rp-open{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .rp-open .hint{ margin:0; }
+  .rp-tabs{ display:flex; gap:4px; border-bottom:1px solid var(--line); overflow-x:auto; scrollbar-width:none; }
+  .rp-tabs button{ flex:1 0 auto; border:0; background:none; color:var(--faint); font:600 .84rem/1 var(--body); padding:12px 10px; border-bottom:2px solid transparent; cursor:pointer; }
+  .rp-tabs button.is-on{ color:var(--paper); border-bottom-color:var(--rosa); }
+  .rp-web .rp-tabs{ display:none; }
+  .rp-list{ min-height:120px; }
+  .rp-listhead{ display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 2px 6px; color:var(--faint); font:600 .74rem/1 var(--body); letter-spacing:.06em; text-transform:uppercase; }
+  .rp-row{ display:flex; align-items:center; gap:10px; border-bottom:1px solid var(--line); min-height:58px; }
+  .rp-row__ico{ width:42px; height:42px; flex:none; border-radius:4px; background:var(--ink-3); display:grid; place-items:center; color:var(--soft); font:400 1rem/1 var(--display); letter-spacing:.04em; }
+  .rp-row.is-current .rp-row__ico{ background:var(--bordo); color:var(--paper); }
+  .rp-row__txt{ flex:1; min-width:0; text-align:left; border:0; background:none; color:var(--paper); padding:9px 0; cursor:pointer; font:inherit; }
+  .rp-row__t{ display:block; font-weight:600; font-size:.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .rp-row.is-current .rp-row__t{ color:var(--rosa); }
+  .rp-row__s{ display:block; font-size:.76rem; color:var(--faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px; }
+  .rp-row__more{ width:40px; height:40px; flex:none; border:0; background:none; color:var(--faint); border-radius:50%; cursor:pointer; display:grid; place-items:center; }
+  .rp-row__more svg{ width:20px; height:20px; fill:currentColor; }
+  .rp-row__more:hover{ background:rgba(242,242,242,.07); color:var(--paper); }
+  .rp-empty{ padding:28px 8px; text-align:center; }
+  .rp-empty__t{ margin:0 0 6px; font:400 1.5rem/1 var(--display); letter-spacing:.02em; }
+  .rp-empty .btn{ margin-top:12px; }
+  .rp-loading{ color:var(--faint); padding:18px 2px; margin:0; font-size:.85rem; }
+  .rp-pad{ padding:0 2px; }
+  .rp-bar{ display:flex; gap:8px; padding:12px 0 8px; align-items:center; }
+  .rp-bar input{ flex:1; min-width:0; }
+  .rp-more{ display:flex; margin:14px auto; }
+  .rp-crumb{ display:flex; gap:4px; align-items:center; overflow-x:auto; white-space:nowrap; padding:10px 0 4px; }
+  .rp-crumb button{ border:0; background:none; color:var(--rosa); font:600 .84rem/1 var(--body); padding:6px; cursor:pointer; border-radius:3px; }
+  .rp-crumb span{ color:var(--faint); }
+  .rp-sheet{ position:fixed; inset:0; z-index:700; background:rgba(0,0,0,.6); display:flex; align-items:flex-end; justify-content:center; }
+  .rp-sheet__panel{ width:min(560px,100%); max-height:84vh; overflow-y:auto; background:var(--ink-2); border-radius:12px 12px 0 0; padding:10px 0 calc(12px + env(safe-area-inset-bottom,0px)); }
+  .rp-sheet__t{ margin:8px 20px 2px; font:400 1.5rem/1.05 var(--display); letter-spacing:.02em; overflow-wrap:anywhere; }
+  .rp-sheet__s{ margin:0 20px 8px; color:var(--faint); font-size:.82rem; overflow-wrap:anywhere; }
+  .rp-sheet__it{ display:block; width:100%; text-align:left; border:0; background:none; color:var(--paper); font:500 .92rem/1.3 var(--body); padding:13px 20px; cursor:pointer; }
+  .rp-sheet__it:hover, .rp-sheet__it:focus-visible{ background:var(--ink-3); }
+  .rp-sheet__it.is-danger{ color:var(--brick); }
+  .rp-sheet__grp{ display:flex; flex-wrap:wrap; gap:8px; padding:6px 20px 12px; }
+  .rp-kv{ display:flex; justify-content:space-between; gap:14px; padding:7px 20px; font-size:.86rem; }
+  .rp-kv span:first-child{ color:var(--faint); flex:none; }
+  .rp-kv span:last-child{ text-align:right; overflow-wrap:anywhere; }
+  .rp-pre{ margin:4px 20px 10px; padding:10px; background:var(--ink); border-radius:4px; font-size:.72rem; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--soft); user-select:text; }
+  .rp-mini{ position:fixed; left:10px; right:10px; bottom:calc(12px + env(safe-area-inset-bottom,0px)); z-index:180; background:#151A1C; border:1px solid var(--line); border-radius:8px; box-shadow:0 10px 30px rgba(0,0,0,.5); overflow:hidden; max-width:640px; margin:0 auto; }
+  html[data-app] .rp-mini{ bottom:calc(var(--tab-bar,64px) + var(--safe-b,0px) + 8px); }
+  .rp-mini[hidden]{ display:none; }
+  .rp-mini__bar{ height:2px; background:var(--ink-4); }
+  .rp-mini__bar div{ height:2px; width:0; background:var(--rosa); }
+  .rp-mini__row{ display:flex; align-items:center; gap:4px; padding:4px 6px 4px 12px; }
+  .rp-mini__open{ flex:1; min-width:0; border:0; background:none; color:var(--paper); text-align:left; padding:6px 0; cursor:pointer; font:inherit; }
+  .rp-mini__t{ display:block; font-weight:600; font-size:.86rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .rp-mini__s{ display:block; font-size:.74rem; color:var(--faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .rp-mini .rp-ib{ width:44px; height:44px; }
+  .rp-mini .rp-ib svg{ width:26px; height:26px; }
+  .rp-busy{ position:fixed; inset:0; z-index:800; background:rgba(0,0,0,.66); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; color:var(--paper); padding:30px; text-align:center; }
+  .rp-busy[hidden]{ display:none; }
+  .rp-spin{ width:38px; height:38px; border-radius:50%; border:3px solid var(--ink-4); border-top-color:var(--rosa); animation:rpgira .9s linear infinite; }
+  @keyframes rpgira{ to{ transform:rotate(360deg); } }
+  body.rp-mini-on .wa-dock{ bottom:calc(84px + env(safe-area-inset-bottom,0px)); }
+  body.rp-drop .rp-player{ outline:2px dashed var(--rosa); outline-offset:4px; }
+  @media (prefers-reduced-motion: reduce){ .rp-spin{ animation-duration:3s; } }
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Reproductor de audio — Claraboya Estudio", "url": "https://claraboyaestudio.netlify.app/herramientas/reproductor/", "description": "Abrí cualquier audio en el teléfono o la compu: los de WhatsApp, WAV de todo tipo, MP3, M4A, FLAC, AIFF, WMA, AMR y muchos más. Lo convierte si hace falta. Gratis, de Claraboya Estudio.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Web", "inLanguage": "es-AR", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "ARS"}, "publisher": {"@id": "https://claraboyaestudio.netlify.app/#estudio", "@type": "LocalBusiness", "name": "Claraboya Estudio", "url": "https://claraboyaestudio.netlify.app/"}}</script>
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Claraboya">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script src="../../herramientas/assets/pwa.js" defer></script>
+<link rel="stylesheet" href="../assets/app.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="tool" data-tool="reproductor">
+<a class="skip" href="#app">Ir a la herramienta</a>
+<header class="tn">
+  <div class="tn__bar">
+    <a class="tn__logo" href="../../" aria-label="Claraboya Estudio, ir al inicio"><img src="../../img/logo.webp" alt="" width="120" height="128"></a>
+    <a class="tn__hub" href="../">Herramientas <span>de producción</span></a>
+    <a class="tn__studio" href="../../#servicios">El estudio</a>
+  </div>
+  <nav class="tn__tools" aria-label="Cambiar de herramienta">
+    <a href="../matriz-de-acordes/"><b>01</b>Matriz de acordes</a>
+    <a href="../brujula-armonica/"><b>02</b>Brújula armónica</a>
+    <a href="../hoja-de-ruta/"><b>03</b>Hoja de ruta</a>
+    <a href="../rider-tecnico/"><b>04</b>Rider técnico</a>
+    <a href="../armador-de-setlists/"><b>05</b>Armador de setlists</a>
+    <a href="../calentamiento-vocal/"><b>06</b>Calentamiento vocal</a>
+    <a href="../afinador/"><b>07</b>Afinador</a>
+    <a href="../metronomo/"><b>08</b>Metrónomo</a>
+    <a href="../buscador-de-bpm/"><b>09</b>Buscador de BPM</a>
+    <a href="../piano/"><b>10</b>Piano</a>
+    <a href="../grabador-de-ideas/"><b>11</b>Grabador de ideas</a>
+    <a href="../entrenamiento-de-oido/"><b>12</b>Entrenamiento de oído</a>
+    <a href="../reproductor/" aria-current="page"><b>13</b>Reproductor</a>
+  </nav>
+</header>
+<main class="app app--reproductor app--narrow" id="app">
+  <header class="tool-head">
+    <div>
+      <p class="tool-head__kicker"><b>13</b> · Para todos los días</p>
+      <h1>Reproductor</h1>
+      <p class="tool-head__sub">Abrí cualquier audio: los de WhatsApp, WAV de todo tipo, MP3, M4A, FLAC, AIFF, WMA, AMR y muchos más. Si el teléfono no lo entiende, lo convertimos ahí mismo.</p>
+    </div>
+  </header>
+
+  <section class="rp-player is-empty" id="rpPlayer" aria-label="Reproductor">
+    <div class="rp-now">
+      <p class="rp-title" id="rpTitle">Nada sonando</p>
+      <p class="rp-fmt" id="rpFmt"></p>
+      <p class="rp-stat" id="rpStat" role="status" hidden></p>
+    </div>
+    <canvas id="rpWave" height="84" aria-label="Forma de onda: tocá para ir a ese punto"></canvas>
+    <div class="rp-times"><span id="rpCur">0:00</span><span id="rpDur">0:00</span></div>
+    <div class="rp-ctrl">
+      <button class="rp-ib" type="button" id="bAnt" aria-label="Anterior"></button>
+      <button class="rp-ib" type="button" id="bAtras" aria-label="Atrás 10 segundos"></button>
+      <button class="rp-ib rp-ib--play" type="button" id="bPlay" aria-label="Reproducir"></button>
+      <button class="rp-ib" type="button" id="bAdel" aria-label="Adelante 10 segundos"></button>
+      <button class="rp-ib" type="button" id="bSig" aria-label="Siguiente"></button>
+    </div>
+    <div class="rp-opts">
+      <button class="btn small ghost" type="button" id="bVel" aria-label="Velocidad">1×</button>
+      <button class="btn small ghost" type="button" id="bVol">Volumen 1×</button>
+      <button class="btn small ghost" type="button" id="bRep">Repetir: no</button>
+      <button class="rp-ib" type="button" id="bMas" aria-label="Más opciones"></button>
+    </div>
+  </section>
+
+  <div class="rp-open">
+    <button class="btn primary" type="button" id="bAbrir">Abrir archivos</button>
+    <input type="file" id="rpFile" multiple accept="audio/*,video/3gpp,video/webm,video/x-matroska,.wav,.wave,.mp3,.opus,.ogg,.oga,.m4a,.m4b,.mp4,.aac,.flac,.amr,.awb,.3gp,.wma,.aif,.aiff,.aifc,.caf,.au,.snd,.ape,.wv,.ac3,.dts,.mka,.webm,.mp2,.tta,.gsm,.w64,.rf64,.spx,.voc,.dsf,.dff" hidden>
+    <p class="hint">El formato se reconoce por el archivo, no por la extensión: si dice «.wav» y adentro es otra cosa, igual suena.</p>
+  </div>
+
+  <section aria-label="Tus audios">
+    <nav class="rp-tabs" id="rpTabs" role="tablist" aria-label="Qué mostrar">
+      <button type="button" role="tab" data-t="cola">Cola</button>
+      <button type="button" role="tab" data-t="rec">Recibidos</button>
+      <button type="button" role="tab" data-t="lib">Biblioteca</button>
+      <button type="button" role="tab" data-t="dir">Carpetas</button>
+    </nav>
+    <div class="rp-list" id="rpLista"></div>
+  </section>
+
+  <p class="hint">Formatos: WAV (PCM de 8 a 32 bits, flotante, µ-law, A-law, ADPCM, GSM, MP3 adentro), MP3, Opus/OGG (las notas de voz de WhatsApp), M4A/AAC, FLAC, ALAC, AMR, 3GP, WMA, AIFF, CAF, AU, APE, WavPack, TTA, AC3, DTS, MP2, WebM y más. Para convertir usa FFmpeg (licencia GPL, <a href="../assets/vendor/ffmpeg-0.12.10/LICENCIA.txt">detalles</a>). Tus audios no salen de tu teléfono ni de tu compu.</p>
+
+  <section class="next" aria-labelledby="next-t">
+    <h2 class="next__title" id="next-t">Seguí con</h2>
+    <div class="next__grid">
+    <a class="next__card" href="../buscador-de-bpm/">
+      <span class="next__why">¿A qué tempo está?</span>
+      <span class="next__name">Buscador de BPM</span>
+      <span class="next__desc">Marcá el tempo con tap mientras lo escuchás.</span>
+      <span class="next__go">Abrir</span>
+    </a>
+    <a class="next__card" href="../grabador-de-ideas/">
+      <span class="next__why">¿Te surgió una idea?</span>
+      <span class="next__name">Grabador de ideas</span>
+      <span class="next__desc">Grabala con capas y sabé en qué tono está.</span>
+      <span class="next__go">Abrir</span>
+    </a>
+    </div>
+  </section>
+
+</main>
+<div class="rp-mini" id="rpMini" hidden>
+  <div class="rp-mini__bar"><div id="rpMiniBar"></div></div>
+  <div class="rp-mini__row">
+    <button class="rp-mini__open" type="button" id="rpMiniOpen"><span class="rp-mini__t" id="rpMiniTitle"></span><span class="rp-mini__s" id="rpMiniSub"></span></button>
+    <button class="rp-ib" type="button" id="rpMiniPlay" aria-label="Reproducir"></button>
+    <button class="rp-ib" type="button" id="rpMiniNext" aria-label="Siguiente"></button>
+  </div>
+</div>
+<div class="rp-busy" id="rpBusy" hidden><div class="rp-spin"></div><div id="rpBusyTxt"></div></div>
+<footer class="tf">
+  <div class="tf__band">
+    <div class="tf__cta">
+      <div>
+        <p class="tf__cta-title">¿Y cuando el tema esté listo?</p>
+        <p>Estas herramientas las usamos en Claraboya. Si querés grabar, producir, mezclar o masterizar, escribinos: te respondemos nosotros.</p>
+      </div>
+      <a class="btn big btn--wa" href="https://wa.me/5491168499750?text=Hola!%20Vengo%20del%20Reproductor%20de%20Claraboya%20y%20quer%C3%ADa%20consultar%20por%20grabar." target="_blank" rel="noopener"><svg class="btn__icon" viewBox="0 0 32 32" aria-hidden="true"><use href="#wa"/></svg>Escribinos por WhatsApp</a>
+    </div>
+  </div>
+  <div class="tf__bottom">
+    <img src="../../img/logo.webp" alt="" width="40" height="43" loading="lazy">
+    <p>Claraboya Estudio · Vicente López, Buenos Aires · <span class="ver">v{{VERSION}}</span></p>
+    <nav class="tf__links" aria-label="Enlaces">
+      <a href="../../">Inicio</a>
+      <a href="https://www.instagram.com/claraboya.estudio" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://linktr.ee/claraboyaestudio" target="_blank" rel="noopener">Linktree</a>
+      <a href="https://cafecito.app/claraboyaestudio" target="_blank" rel="noopener">Invitanos un cafecito</a>
+    </nav>
+  </div>
+</footer>
+<div class="wa-dock" id="waDock">
+  <div class="wa-dock__bubble" id="waBubble">
+    <a class="wa-dock__text" href="https://wa.me/5491168499750?text=Hola!%20Vengo%20del%20Reproductor%20de%20Claraboya%20y%20quer%C3%ADa%20consultar%20por%20grabar." target="_blank" rel="noopener">¿Esa toma merece una buena grabación? Hacela en Claraboya.<span>Escribinos por WhatsApp</span></a>
+    <button class="wa-dock__close" type="button" id="waClose" aria-label="Ocultar este mensaje">×</button>
+  </div>
+  <a class="wa-dock__btn" href="https://wa.me/5491168499750?text=Hola!%20Vengo%20del%20Reproductor%20de%20Claraboya%20y%20quer%C3%ADa%20consultar%20por%20grabar." target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#wa"/></svg></a>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="wa" viewBox="0 0 32 32"><path fill="currentColor" d="M16 0C7.16 0 0 7.16 0 16c0 2.82.74 5.47 2.03 7.77L0 32l8.44-2.21A15.9 15.9 0 0 0 16 31.7c8.84 0 16-7.16 16-16S24.84 0 16 0zm0 29.02c-2.4 0-4.66-.65-6.6-1.78l-.47-.28-5.01 1.31 1.34-4.88-.31-.5A13 13 0 1 1 16 29.02zm7.13-9.74c-.39-.2-2.3-1.13-2.66-1.26-.36-.13-.62-.2-.88.2-.26.39-1.01 1.26-1.24 1.52-.23.26-.46.29-.85.1-.39-.2-1.65-.61-3.14-1.94-1.16-1.04-1.94-2.32-2.17-2.71-.23-.39-.02-.6.17-.79.18-.18.39-.46.59-.69.2-.23.26-.39.39-.65.13-.26.07-.49-.03-.69-.1-.2-.88-2.12-1.2-2.9-.32-.77-.64-.66-.88-.67l-.75-.01c-.26 0-.69.1-1.05.49-.36.39-1.37 1.34-1.37 3.26 0 1.92 1.4 3.78 1.6 4.04.2.26 2.76 4.22 6.7 5.91.94.41 1.67.65 2.24.83.94.3 1.79.26 2.47.16.75-.11 2.3-.94 2.62-1.85.32-.91.32-1.69.23-1.85-.1-.16-.36-.26-.75-.46z"/></symbol>
+</svg>
+<script src="../assets/tools.js"></script>
+<script src="reproductor.js"></script>
+</body>
+</html>

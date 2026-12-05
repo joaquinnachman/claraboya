@@ -29,6 +29,7 @@
     'piano': { name: 'Piano', icon: 'piano' },
     'grabador-de-ideas': { name: 'Grabador de ideas', icon: 'mic' },
     'entrenamiento-de-oido': { name: 'Entrenamiento de oído', icon: 'oido' },
+    'reproductor': { name: 'Reproductor', icon: 'reproductor' },
     'matriz-de-acordes': { name: 'Matriz de acordes', icon: 'matriz' },
     'brujula-armonica': { name: 'Brújula armónica', icon: 'brujula' },
     'hoja-de-ruta': { name: 'Hoja de ruta', icon: 'ruta' },
@@ -67,6 +68,7 @@
     compartir: '<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/>',
     mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/>',
     estadisticas: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
+    reproductor: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path d="M9 10l10-2"/>',
     oido: '<path d="M7 9.5a5.5 5.5 0 0111 0c0 2.6-1.6 3.8-2.7 4.8-1 .9-1.5 1.7-1.5 3a3 3 0 01-5.5 1.6"/><path d="M10.2 9.8a2.3 2.3 0 014.6 0c0 1.1-.7 1.7-1.3 2.2"/>'
   };
   function svg(name, cls) {
@@ -259,6 +261,18 @@
       if (isHome) { if (cap.Plugins.App.minimizeApp) cap.Plugins.App.minimizeApp(); else cap.Plugins.App.exitApp(); return; }
       goBack();
     });
+  }
+
+  /* ---------- audios que llegan de otra app (Abrir con / Compartir) → Reproductor ---------- */
+  var rep = NATIVE && cap && cap.Plugins && cap.Plugins.Reproductor;
+  if (rep && tool !== 'reproductor') {
+    var irReproductor = function () { go('/herramientas/reproductor/', 'forward'); };
+    try {
+      rep.hayRecibidos().then(function (r) { if (r && (r.n > 0 || r.copiando)) irReproductor(); }).catch(function () { /* nada */ });
+      rep.addListener('recibiendo', irReproductor);
+      rep.addListener('llegaron', irReproductor);
+      rep.addListener('abrir', irReproductor);   // tocaron la notificación del Reproductor
+    } catch (e) { /* nada */ }
   }
 
   /* ---------- volver deslizando desde el borde (iPhone/iPad instalada) ---------- */

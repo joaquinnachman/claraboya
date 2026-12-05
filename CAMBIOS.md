@@ -3,6 +3,15 @@
 Una sola versión para todo: la web, las herramientas y las apps.
 La versión vive en el archivo `VERSION`. Lo nuevo se anota en "Próxima versión" y sale los lunes.
 
+## Próxima versión
+- Herramienta nueva, 13 · Reproductor: abre cualquier audio, también los de WhatsApp. WAV de todo tipo (8, 16, 24 y 32 bits, flotante, µ-law, A-law, ADPCM, GSM), MP3, notas de voz (Opus), M4A, FLAC, ALAC, AMR, 3GP, WMA, AIFF, CAF, AU, APE, WavPack, TTA, AC3, DTS, MP2, WebM y más. Reconoce el formato por el archivo y no por la extensión; si el teléfono no lo entiende, lo convierte ahí mismo.
+- En la app de Android: «Abrir con Claraboya» y «Compartir → Claraboya» desde WhatsApp, Telegram, Drive o el administrador de archivos abren el Reproductor y el audio empieza a sonar. Lo que llega queda guardado en «Recibidos».
+- En la app también están «Biblioteca» (toda la música y los audios del teléfono, con buscador) y «Carpetas» (para las notas de voz de WhatsApp, que no aparecen en la biblioteca: el selector arranca en la carpeta de WhatsApp).
+- Sigue sonando con la pantalla apagada y aunque cambies de herramienta, con controles en la notificación, la pantalla bloqueada y los auriculares; se pausa si entra una llamada o desconectás los auriculares. Los archivos enormes (por ejemplo, un WAV de un show de 400 MB) se escuchan sin cargarlos enteros.
+- Forma de onda para ir a cualquier punto, velocidad de 0,5× a 3× sin cambiar el tono, volumen extra para audios grabados muy bajo, repetir y ±10 segundos.
+- Compartir o guardar cada audio tal cual, o pasado a WAV (lo abre cualquier editor) o a MP3 (más liviano para mandar).
+- En la web también anda: abrís o arrastrás archivos de la compu o del teléfono y se escuchan ahí, sin subirlos a ningún lado.
+
 ## 7.3.0 — 30/11/2026
 - Piano: tocando muchas notas seguidas (y más con el pedal) el sonido se cortaba un par de segundos en Android. Ahora cada nota se desarma apenas termina y, si se juntan demasiadas, la más vieja deja lugar; volver a tocar la misma tecla apaga la anterior, como en un piano de verdad.
 - Herramienta nueva, 12 · Entrenamiento de oído: siete ejercicios cortos para reconocer intervalos, acordes, escalas y modos y progresiones, distinguir si una nota está alta o baja, sacar melodías en un teclado y cantar una nota afinada (te escucha con el micrófono). Cada uno tiene tres niveles y lleva la cuenta de tus aciertos y rachas.

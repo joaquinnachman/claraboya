@@ -1,0 +1,4 @@
+Motor de conversión del Reproductor: FFmpeg compilado a WebAssembly (@ffmpeg/core 0.12.10, ffmpeg.wasm).
+Licencia: GPL-2.0-or-later. Código fuente: https://github.com/ffmpegwasm/ffmpeg.wasm (versión 0.12.10)
+y https://ffmpeg.org. El archivo ffmpeg-core.wasm está partido en 4 pedazos (ffmpeg-core.wasm.1 a .4)
+que el Reproductor vuelve a juntar tal cual; no está modificado.

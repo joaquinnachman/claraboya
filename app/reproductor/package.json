@@ -1,0 +1,9 @@
+{
+  "name": "claraboya-reproductor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Parte Android del Reproductor de Claraboya: archivos recibidos de otras apps, biblioteca y carpetas del teléfono, reproductor nativo para archivos enormes y controles en la notificación.",
+  "capacitor": {
+    "android": { "src": "android" }
+  }
+}

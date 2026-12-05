@@ -388,7 +388,8 @@
     'buscador-de-bpm': 'Buscador de BPM',
     'piano': 'Piano',
     'grabador-de-ideas': 'Grabador de ideas',
-    'entrenamiento-de-oido': 'Entrenamiento de oído'
+    'entrenamiento-de-oido': 'Entrenamiento de oído',
+    'reproductor': 'Reproductor'
   };
   function toolUrl(slug, query) {
     var qs = '';

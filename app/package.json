@@ -6,7 +6,8 @@
   "dependencies": {
     "@capacitor/android": "6.2.0",
     "@capacitor/app": "6.0.2",
-    "@capacitor/core": "6.2.0"
+    "@capacitor/core": "6.2.0",
+    "claraboya-reproductor": "file:reproductor"
   },
   "devDependencies": {
     "@capacitor/assets": "3.0.5",
