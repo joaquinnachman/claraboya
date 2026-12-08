@@ -3,7 +3,7 @@
 Una sola versión para todo: la web, las herramientas y las apps.
 La versión vive en el archivo `VERSION`. Lo nuevo se anota en "Próxima versión" y sale los lunes.
 
-## Próxima versión
+## 7.4.0 — 7/12/2026
 - Herramienta nueva, 13 · Reproductor: abre cualquier audio, también los de WhatsApp. WAV de todo tipo (8, 16, 24 y 32 bits, flotante, µ-law, A-law, ADPCM, GSM), MP3, notas de voz (Opus), M4A, FLAC, ALAC, AMR, 3GP, WMA, AIFF, CAF, AU, APE, WavPack, TTA, AC3, DTS, MP2, WebM y más. Reconoce el formato por el archivo y no por la extensión; si el teléfono no lo entiende, lo convierte ahí mismo.
 - En la app de Android: «Abrir con Claraboya» y «Compartir → Claraboya» desde WhatsApp, Telegram, Drive o el administrador de archivos abren el Reproductor y el audio empieza a sonar. Lo que llega queda guardado en «Recibidos».
 - En la app también están «Biblioteca» (toda la música y los audios del teléfono, con buscador) y «Carpetas» (para las notas de voz de WhatsApp, que no aparecen en la biblioteca: el selector arranca en la carpeta de WhatsApp).
