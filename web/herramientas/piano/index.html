@@ -210,6 +210,7 @@
 
     <div class="pno__kb" id="kb" aria-label="Teclado: tocá las teclas para que suenen"><div class="pno__keys" id="keys"></div></div>
     <p class="hint pno__hint">Teclado de la compu: <kbd>A</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>E</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>T</kbd> <kbd>G</kbd> <kbd>Y</kbd> <kbd>H</kbd> <kbd>U</kbd> <kbd>J</kbd> <kbd>K</kbd> desde <span id="kbdBase">C4</span> · <kbd>Z</kbd> <kbd>X</kbd> cambian de octava · mantené <kbd>Espacio</kbd> para el pedal.</p>
+    <p class="hint" style="font-size:12px;opacity:.7">Sonido de piano: <a href="https://freepats.zenvoid.org/Piano/" target="_blank" rel="noopener">Salamander Grand Piano</a>, de Alexander Holm (licencia <a href="https://creativecommons.org/licenses/by/3.0/deed.es" target="_blank" rel="noopener">CC BY 3.0</a>).</p>
   </section>
 
   <div class="pno-grid">
@@ -330,6 +331,7 @@
   <symbol id="wa" viewBox="0 0 32 32"><path fill="currentColor" d="M16 0C7.16 0 0 7.16 0 16c0 2.82.74 5.47 2.03 7.77L0 32l8.44-2.21A15.9 15.9 0 0 0 16 31.7c8.84 0 16-7.16 16-16S24.84 0 16 0zm0 29.02c-2.4 0-4.66-.65-6.6-1.78l-.47-.28-5.01 1.31 1.34-4.88-.31-.5A13 13 0 1 1 16 29.02zm7.13-9.74c-.39-.2-2.3-1.13-2.66-1.26-.36-.13-.62-.2-.88.2-.26.39-1.01 1.26-1.24 1.52-.23.26-.46.29-.85.1-.39-.2-1.65-.61-3.14-1.94-1.16-1.04-1.94-2.32-2.17-2.71-.23-.39-.02-.6.17-.79.18-.18.39-.46.59-.69.2-.23.26-.39.39-.65.13-.26.07-.49-.03-.69-.1-.2-.88-2.12-1.2-2.9-.32-.77-.64-.66-.88-.67l-.75-.01c-.26 0-.69.1-1.05.49-.36.39-1.37 1.34-1.37 3.26 0 1.92 1.4 3.78 1.6 4.04.2.26 2.76 4.22 6.7 5.91.94.41 1.67.65 2.24.83.94.3 1.79.26 2.47.16.75-.11 2.3-.94 2.62-1.85.32-.91.32-1.69.23-1.85-.1-.16-.36-.26-.75-.46z"/></symbol>
 </svg>
 <script src="../assets/tools.js"></script>
+<script src="../assets/piano-muestras.js"></script>
 <script>
 (function () {
   "use strict";
@@ -421,6 +423,7 @@
       comp.threshold.value = -16; comp.knee.value = 14; comp.ratio.value = 5; comp.attack.value = 0.002; comp.release.value = 0.25;
       master = ctx.createGain(); master.gain.value = 0.9;
       master.connect(comp); comp.connect(ctx.destination);
+      if (window.CBPiano) CBPiano.cargar(ctx);   // el piano grabado: hasta que llega, suena el de antes
       W.bright = wave([1, 0.55, 0.34, 0.22, 0.15, 0.1, 0.07, 0.05, 0.035, 0.025, 0.018]);
       W.body = wave([1, 0.2, 0.07, 0.025]);
       W.organ = wave([1, 0.8, 0.5, 0.42, 0, 0.3, 0, 0.22, 0, 0, 0, 0.12]);
@@ -460,7 +463,7 @@
     hacerLugar(m, t);
     var f = freq(m);
     var out = ctx.createGain(); out.gain.value = 1; out.connect(master);
-    var oscs = [], nodos = [out];   // todo lo de esta nota, para soltarlo apenas termina
+    var oscs = [], nodos = [out], grabada = null;   // todo lo de esta nota, para soltarlo apenas termina
     var level = 0.2 * vel * Math.max(0.6, Math.min(1.35, Math.pow(261.6 / f, 0.2)));
     var T = Math.max(0.7, Math.min(7.5, 5.5 * Math.pow(261.6 / f, 0.6)));   // las graves duran más
     var end;
@@ -483,6 +486,10 @@
       var ga = ctx.createGain(); ga.gain.setValueAtTime(0, t); ga.gain.linearRampToValueAtTime(level * 1.15, t + 0.004); ga.gain.setTargetAtTime(0.0001, t + 0.004, T * 0.32);
       car.connect(ga); ga.connect(out); oscs.push(car, mod, tine); nodos.push(mg, tg, ga);
       end = t + T * 1.8;
+    } else if ((grabada = window.CBPiano && CBPiano.voz(ctx, CBPiano.listo(ctx), m, vel, t, out))) {
+      out.gain.value = 0.85;
+      oscs = grabada.fuentes; nodos = nodos.concat(grabada.nodos);
+      end = grabada.fin;
     } else {
       var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.4;
       try { lp.frequency.automationRate = 'k-rate'; } catch (e) { /* navegadores viejos: igual anda */ }   // el brillo cambia de a bloques: mucho menos trabajo
@@ -502,7 +509,7 @@
       end = t + T * 1.6;
     }
     nodos = nodos.concat(oscs);
-    oscs.forEach(function (o) { o.start(t); o.stop(end); });
+    oscs.forEach(function (o) { if (!grabada) o.start(t); o.stop(end); });   // las grabadas ya arrancaron en su lugar del archivo
     function parar(at) { oscs.forEach(function (o) { try { o.stop(at); } catch (e) {} }); v.fin = Math.min(v.fin, at); }
     var v = {
       m: m, done: false, down: false, apagada: false, fin: end,
