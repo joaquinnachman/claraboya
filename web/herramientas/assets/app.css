@@ -319,7 +319,8 @@ html.cb-inv-on .wa-dock { bottom: calc(var(--cb-inv-h, 64px) + 26px); }
 .dispo__dia.is-ocupado:active { background: none; }
 .dispo__nota { margin: 8px 2px 0; font-size: 12.5px; line-height: 1.4; color: rgba(242, 242, 242, 0.6); }
 .dispo__nota:empty { display: none; }
-.studio-card + .list, .dispo + .list { margin-top: 12px; }
+.studio-card + .list, .dispo + .list, .portal-entrada + .dispo { margin-top: 12px; }
+.studio-card + .portal-entrada { margin-top: 12px; }
 .list__row:active { background: #1E2426; }
 .list__row .tile__icon { flex: none; width: 38px; height: 38px; border-radius: 12px; }
 .list__text { flex: 1; min-width: 0; }

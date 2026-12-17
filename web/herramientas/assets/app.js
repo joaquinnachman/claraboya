@@ -261,6 +261,18 @@
       if (isHome) { if (cap.Plugins.App.minimizeApp) cap.Plugins.App.minimizeApp(); else cap.Plugins.App.exitApp(); return; }
       goBack();
     });
+    // vuelta del portal de clientes: Google se abre en el navegador y vuelve con claraboya://cliente?c=…
+    var deVuelta = function (url) {
+      if (!/^claraboya:\/\/cliente/.test(url || '')) return;
+      var m = /[?&]c=([\w-]{32})/.exec(url);
+      try {
+        if (!m || sessionStorage.getItem('cbPortalUltimo') === m[1]) return;   // la app se abrió con ese link: se usa una sola vez
+        sessionStorage.setItem('cbPortalUltimo', m[1]); sessionStorage.setItem('cbPortalCodigo', m[1]);
+      } catch (e) { return; }
+      go('/cliente/', 'forward');
+    };
+    cap.Plugins.App.addListener('appUrlOpen', function (e) { deVuelta(e && e.url); });
+    if (cap.Plugins.App.getLaunchUrl) cap.Plugins.App.getLaunchUrl().then(function (r) { deVuelta(r && r.url); }).catch(function () { /* nada */ });
   }
 
   /* ---------- audios que llegan de otra app (Abrir con / Compartir) → Reproductor ---------- */
@@ -659,7 +671,28 @@
       pintarDispo(box, d);
     }).catch(function () { /* sin internet o sin datos: queda la última copia, o nada */ });
   }
+  /* ---------- Estudio: cartel del portal de clientes (solo si el portal está abierto) ---------- */
+  function initPortal() {
+    var box = document.querySelector('[data-cb-portal]');
+    if (!box || !window.fetch) return;
+    var base = (location.origin === 'https://claraboyaestudio.netlify.app' ? '' : 'https://claraboyaestudio.netlify.app') + '/api/portal/';
+    var sesion = null; try { sesion = localStorage.getItem('cbdev.portal'); } catch (e) { /* nada */ }
+    fetch(base + 'estado', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (e) {
+      if (!e || !e.listo) return;
+      box.hidden = false;
+      if (!sesion) return;
+      box.querySelector('[data-cb-portal-t]').textContent = 'Tus temas en Claraboya';
+      return fetch(base + 'datos', { headers: { Authorization: 'Bearer ' + sesion }, cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        if (!d || !d.archivos) return;
+        var vistos = {}; try { vistos = JSON.parse(localStorage.getItem('cbdev.portal.visto') || '{}') || {}; } catch (e) { /* nada */ }
+        var desde = Math.max(vistos[d.cliente] || 0, Date.now() - 7 * 864e5);
+        var n = d.archivos.filter(function (f) { return (Date.parse(f.fecha) || 0) > desde; }).length;
+        box.querySelector('[data-cb-portal-txt]').textContent = n ? (n === 1 ? 'Tenés un archivo nuevo para escuchar.' : 'Tenés ' + n + ' archivos nuevos para escuchar.') : 'Mirá en qué está cada tema y todo lo que te mandamos.';
+      });
+    }).catch(function () { /* sin internet: no se muestra */ });
+  }
   function initEstudio() {
+    initPortal();
     initDispo();
     var v = document.querySelector('[data-cb-version]');
     if (v) v.textContent = VERSION;

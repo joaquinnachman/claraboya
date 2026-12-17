@@ -1,0 +1,175 @@
+/* Portal de clientes de Claraboya: /api/portal/…
+   - estado    GET   ¿está configurado? (si no, la app no muestra el cartel «¿Sos cliente?»)
+   - google    POST  vuelve del botón de Google (web); google-app hace lo mismo pero termina en la APK
+   - canje     POST  cambia el código de un solo uso por la sesión
+   - yo        GET   quién entró (y, si es admin, la lista de clientes para «ver como»)
+   - datos     GET   temas y archivos del cliente (admin: ?como=Nombre)
+
+   Datos: pestaña «Portal» de la planilla de la Oficina (Cliente | Mail de Google | Carpeta de Drive | Acceso),
+   pestaña «Trabajos» (Trabajo | Cliente | Etapa …) y la carpeta de Drive de cada cliente.
+   Al cliente solo le llegan el nombre del trabajo, la etapa y sus archivos: nunca notas, precios ni próximos pasos internos.
+
+   Variables de entorno (Netlify → Site configuration → Environment variables), ninguna va al repo:
+   PORTAL_GOOGLE_CLIENT_ID, PORTAL_SA (JSON de la cuenta de servicio, en base64), PORTAL_SECRET (32+ caracteres al azar),
+   PORTAL_SHEET_ID (planilla de la Oficina), PORTAL_ADMINS (mails separados por coma). */
+import crypto from 'node:crypto';
+import { getStore } from '@netlify/blobs';
+import { verificarGoogle, leerHoja, archivosDe } from './google.mjs';
+
+const WEB = 'https://claraboyaestudio.netlify.app';
+const ORIGENES = new Set([WEB, 'https://localhost']);
+const DIAS_SESION = 30;
+
+function entorno() {
+  const e = process.env;
+  let sa = null;
+  try { sa = e.PORTAL_SA ? JSON.parse(Buffer.from(e.PORTAL_SA, 'base64').toString('utf8')) : null; } catch { sa = null; }
+  const listo = !!(e.PORTAL_GOOGLE_CLIENT_ID && sa && sa.client_email && sa.private_key && (e.PORTAL_SECRET || '').length >= 32 && e.PORTAL_SHEET_ID);
+  const admins = new Set((e.PORTAL_ADMINS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean));
+  return { listo, sa, admins, clientId: e.PORTAL_GOOGLE_CLIENT_ID, secreto: e.PORTAL_SECRET, hoja: e.PORTAL_SHEET_ID };
+}
+
+/* ---------- sesión: un texto firmado (no se puede inventar ni cambiar sin la clave del servidor) ---------- */
+const b64 = (s) => Buffer.from(s).toString('base64url');
+function firmar(E, datos) {
+  const cuerpo = b64(JSON.stringify(datos));
+  return cuerpo + '.' + crypto.createHmac('sha256', E.secreto).update(cuerpo).digest('base64url');
+}
+export function leerSesion(E, req) {
+  const m = /^Bearer ([\w-]{10,2000})\.([\w-]{43})$/.exec(req.headers.get('authorization') || '');
+  if (!m) return null;
+  const esperado = crypto.createHmac('sha256', E.secreto).update(m[1]).digest();
+  const dado = Buffer.from(m[2], 'base64url');
+  if (dado.length !== esperado.length || !crypto.timingSafeEqual(dado, esperado)) return null;
+  try {
+    const d = JSON.parse(Buffer.from(m[1], 'base64url').toString('utf8'));
+    return d && typeof d.e === 'string' && d.x > Date.now() ? d : null;
+  } catch { return null; }
+}
+
+/* ---------- datos de la Oficina (se leen como mucho una vez por minuto) ---------- */
+const norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+const idCarpeta = (s) => { const m = /(?:folders\/|id=)?([\w-]{20,})/.exec(String(s || '')); return m ? m[1] : ''; };
+let cache = { hasta: 0, datos: null };
+export function armarClientes(filasPortal, filasTrabajos) {
+  const clientes = [];
+  for (const f of filasPortal.slice(1)) {
+    const nombre = String(f[0] || '').trim();
+    if (!nombre) continue;
+    clientes.push({
+      nombre,
+      mails: String(f[1] || '').split(/[,;\s]+/).map((m) => m.trim().toLowerCase()).filter((m) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)),
+      carpeta: idCarpeta(f[2]),
+      acceso: /^(s[ií]|si|x|ok|true)$/i.test(String(f[3] || '').trim())
+    });
+  }
+  const temas = {};
+  for (const f of filasTrabajos.slice(1)) {
+    const c = norm(f[1]);
+    if (!c || !String(f[0] || '').trim()) continue;
+    (temas[c] = temas[c] || []).push({ trabajo: String(f[0]).trim().slice(0, 200), etapa: String(f[2] || '').trim().slice(0, 40) });
+  }
+  for (const c of clientes) c.temas = temas[norm(c.nombre)] || [];
+  return clientes;
+}
+async function clientes(E) {
+  if (cache.datos && cache.hasta > Date.now()) return cache.datos;
+  const [p, t] = await Promise.all([leerHoja(E.sa, E.hoja, 'Portal!A1:D300'), leerHoja(E.sa, E.hoja, 'Trabajos!A1:C500')]);
+  cache = { hasta: Date.now() + 60000, datos: armarClientes(p, t) };
+  return cache.datos;
+}
+const deMail = (lista, email) => lista.find((c) => c.acceso && c.mails.includes(email));
+
+/* ---------- respuestas ---------- */
+function cors(req) {
+  const o = req.headers.get('origin');
+  return o && ORIGENES.has(o) ? { 'Access-Control-Allow-Origin': o, 'Vary': 'Origin', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'GET, POST' } : {};
+}
+const json = (req, datos, status = 200) => Response.json(datos, { status, headers: { 'Cache-Control': 'no-store', ...cors(req) } });
+const pagina = (titulo, html, status = 200) => new Response(
+  `<!DOCTYPE html><html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${titulo}</title>` +
+  `<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#1F2426;color:#F2F2F2;font:16px/1.5 system-ui,sans-serif;text-align:center;padding:24px}a{display:inline-block;margin-top:16px;padding:14px 22px;border-radius:10px;background:#F2F2F2;color:#551112;font-weight:700;text-decoration:none}</style></head><body><div>${html}</div></body></html>`,
+  { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'" } });
+
+export function crear(store, E = entorno()) {
+  return async (req) => {
+    const ruta = new URL(req.url).pathname.replace(/^\/api\/portal\/?/, '');
+    try {
+      if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
+      if (ruta === 'estado') return json(req, { listo: E.listo, clientId: E.listo ? E.clientId : null });
+      if (!E.listo) return json(req, { error: 'El portal todavía no está listo.' }, 503);
+
+      // vuelta del botón de Google (lo manda Google con un POST de formulario)
+      if ((ruta === 'google' || ruta === 'google-app') && req.method === 'POST') {
+        const form = await req.formData();
+        const cookieCsrf = /(?:^|;\s*)g_csrf_token=([^;]+)/.exec(req.headers.get('cookie') || '');
+        if (cookieCsrf && cookieCsrf[1] !== form.get('g_csrf_token')) return pagina('No se pudo entrar', '<p>No se pudo entrar. Probá de nuevo.</p>', 400);
+        const quien = await verificarGoogle(String(form.get('credential') || ''), E.clientId);
+        if (!quien) return pagina('No se pudo entrar', '<p>No se pudo entrar con Google. Probá de nuevo.</p>', 400);
+        const lista = await clientes(E);
+        const admin = E.admins.has(quien.email);
+        if (!admin && !deMail(lista, quien.email)) {
+          return pagina('Todavía no tenés acceso', `<p><b>Todavía no tenés acceso al portal</b> con ${quien.email.replace(/[<>&"]/g, '')}.</p><p>Si sos cliente de Claraboya, escribinos y te lo habilitamos.</p><a href="https://wa.me/5491168499750?text=${encodeURIComponent('Hola! Quiero entrar al portal de clientes de Claraboya con mi mail ' + quien.email)}">Escribinos por WhatsApp</a>`, 403);
+        }
+        const sesion = firmar(E, { e: quien.email, n: quien.nombre, x: Date.now() + DIAS_SESION * 864e5 });
+        const codigo = crypto.randomBytes(24).toString('base64url');
+        await store.setJSON('codigo/' + codigo, { s: sesion, x: Date.now() + 5 * 60000 });
+        if (ruta === 'google-app') {
+          const intent = `intent://cliente?c=${codigo}#Intent;scheme=claraboya;package=com.claraboya.app;end`;
+          return pagina('Listo', `<p><b>¡Listo, ${(quien.nombre || 'entraste').replace(/[<>&"]/g, '')}!</b></p><p>Volvé a la app para ver tus temas.</p><a href="${intent}">Volver a la app</a>`);
+        }
+        return new Response(null, { status: 303, headers: { Location: '/cliente/#c=' + codigo, 'Cache-Control': 'no-store' } });
+      }
+
+      if (ruta === 'canje' && req.method === 'POST') {
+        const origen = req.headers.get('origin');
+        if (!origen || !ORIGENES.has(origen)) return new Response(null, { status: 403 });
+        let c = '';
+        try { c = String((await req.json()).c || ''); } catch { c = ''; }
+        if (!/^[\w-]{32}$/.test(c)) return json(req, { error: 'Código inválido.' }, 400);
+        const d = await store.get('codigo/' + c, { type: 'json' });
+        await store.delete('codigo/' + c);   // sirve una sola vez
+        if (!d || d.x < Date.now()) return json(req, { error: 'El código venció. Entrá de nuevo.' }, 400);
+        return json(req, { sesion: d.s });
+      }
+
+      if (req.method !== 'GET') return new Response(null, { status: 405, headers: cors(req) });
+      const s = leerSesion(E, req);
+      if (!s) return json(req, { error: 'Tu sesión terminó. Entrá de nuevo.' }, 401);
+      const lista = await clientes(E);
+      const admin = E.admins.has(s.e);
+      const propio = deMail(lista, s.e);
+      if (!admin && !propio) return json(req, { error: 'Tu acceso al portal está pausado. Escribinos.' }, 403);
+
+      if (ruta === 'yo') {
+        return json(req, {
+          email: s.e, nombre: s.n, admin, cliente: propio ? propio.nombre : null,
+          clientes: admin ? lista.map((c) => ({ nombre: c.nombre, acceso: c.acceso, mails: c.mails.length, carpeta: !!c.carpeta, temas: c.temas.length })) : undefined
+        });
+      }
+      if (ruta === 'datos') {
+        const como = new URL(req.url).searchParams.get('como');
+        let c = propio;
+        if (admin && como) c = lista.find((x) => x.nombre === como);
+        if (!c) return json(req, { error: 'Ese cliente no está en la pestaña Portal.' }, 404);
+        let archivos = [], sinCarpeta = !c.carpeta;
+        if (c.carpeta) {
+          archivos = (await archivosDe(E.sa, c.carpeta)).map((f) => ({
+            nombre: f.name, carpeta: f.carpeta, tipo: f.mimeType, fecha: f.modifiedTime, tam: f.size ? Number(f.size) : null, link: f.webViewLink
+          }));
+        }
+        return json(req, { cliente: c.nombre, temas: c.temas, archivos, sinCarpeta, comoAdmin: admin && !!como });
+      }
+      return json(req, { error: 'No existe.' }, 404);
+    } catch {
+      return json(req, { error: 'No se pudo. Probá en un rato.' }, 500);   // sin detalles internos
+    }
+  };
+}
+
+export default (req) => crear(getStore({ name: 'portal', consistency: 'strong' }))(req);
+
+export const config = {
+  path: '/api/portal/*',
+  rateLimit: { windowLimit: 60, windowSize: 60, aggregateBy: ['ip', 'domain'] }
+};

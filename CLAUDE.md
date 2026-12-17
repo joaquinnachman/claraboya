@@ -72,6 +72,11 @@ Dueño: Joaquín Nachman. Es la fuente única: de acá salen la web, la web inst
 - Lugares libres (Estudio de la app): una tarea diaria lee el calendario, arma la lista de lo ocupado y corre `scripts/dispo.mjs`, que escribe solo lo libre
   (7 días, sin domingos, de 10 a 22 h, huecos de 2 h o menos cuentan como ocupados) en `dispo.json` de la rama `dispo` (rama de datos: no se mergea, commits con `[skip ci]`).
   La app lo lee de raw.githubusercontent.com, lo valida, guarda la última copia en `cbdev.dispo` y cada día abre WhatsApp con el mensaje para reservar (`CBUso('reservar')`).
+- Portal de clientes (`web/cliente/` + `netlify/functions/portal/`, etapa 1): el cliente entra con Google y ve sus trabajos (nombre y etapa) y los archivos de su carpeta de Drive. Admin (`PORTAL_ADMINS`): «Ver el portal como» cada cliente, con avisos de lo que le falta.
+  - Datos: pestaña «Portal» de la planilla de la Oficina (Cliente | Mail de Google | Carpeta de Drive | Acceso Sí/No), «Trabajos» (solo columnas Trabajo, Cliente, Etapa: notas y próximos pasos nunca salen) y Drive, leídos con una cuenta de servicio de solo lectura.
+  - Entrar: botón de Google en modo redirect → `/api/portal/google` (web) o `/google-app` (APK: se abre en el navegador porque Google no deja entrar desde un WebView, y vuelve con `claraboya://cliente?c=…`, intent en el manifiesto del plugin `app/reproductor`). Siempre un código de un solo uso (Netlify Blobs `portal`, 5 min) que se canjea por la sesión: texto firmado con HMAC, 30 días, en `cbdev.portal`, viaja como Bearer.
+  - Variables en Netlify (nunca en el repo): PORTAL_GOOGLE_CLIENT_ID, PORTAL_SA (JSON de la cuenta de servicio en base64), PORTAL_SECRET, PORTAL_SHEET_ID, PORTAL_ADMINS. Sin ellas `/api/portal/estado` da `listo:false` y no aparece ningún cartel.
+  - Carteles: «Soy cliente» en la barra de la web y «¿Sos cliente de Claraboya? Entrá acá» en Estudio (con archivos nuevos si ya entró). Privacidad y uso en `web/privacidad/`.
 - `web/sw.js`: service worker. Con internet pide todo a la red; sin internet sirve la copia guardada.
 - `app/`: la APK (Capacitor 6). `scripts/build-app.mjs` arma `app/www` desde `dist/`:
   marca las páginas con `data-app data-native` y cambia los links `carpeta/` por `carpeta/index.html`
@@ -100,7 +105,7 @@ Dueño: Joaquín Nachman. Es la fuente única: de acá salen la web, la web inst
 ## Lo que NO va acá
 - Herramientas internas del estudio (presupuestos, luces, la ficha de disponibilidad semanal, respuestas a clientes): quedan afuera.
   Qué calendarios y qué eventos cuentan para los lugares libres también queda afuera (vive en la tarea diaria); acá solo está el cálculo de huecos y lo libre.
-- Claves, tokens o datos de clientes: el repo es público.
+- Claves, tokens o datos de clientes: el repo es público. Los datos del portal viven en la planilla de la Oficina y en Drive; acá solo el código.
 - Precios, políticas comerciales o la dirección exacta del estudio (solo "Vicente López").
 
 ## Estilo

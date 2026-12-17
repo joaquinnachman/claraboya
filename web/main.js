@@ -140,3 +140,11 @@
     update();
   }
 })();
+
+/* Portal de clientes: el link «Soy cliente» aparece recién cuando el portal está abierto */
+(function () {
+  if (!window.fetch) return;
+  fetch('/api/portal/estado', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (e) {
+    if (e && e.listo) document.querySelectorAll('[data-cb-portal]').forEach(function (a) { a.hidden = false; });
+  }).catch(function () { /* sin portal */ });
+})();

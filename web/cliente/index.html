@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>!function(d,w){var s,a,L=location.search,q=/[?&]app=1(&|$)/.test(L),n=navigator,u=n.userAgent;try{s=w.sessionStorage;if(q||d.hasAttribute('data-app'))s.setItem('cbApp','1');if(/[?&]app=0(&|$)/.test(L))s.removeItem('cbApp')}catch(e){}a=d.hasAttribute('data-app')||q||!!w.Capacitor||!!(s&&s.getItem('cbApp')==='1');try{a=a||matchMedia('(display-mode: standalone)').matches||n.standalone===true}catch(e){}if(!a)return;d.setAttribute('data-app','');var v=document.querySelector('meta[name=viewport]');if(v){var c=v.content;if(c.indexOf('viewport-fit')<0)c+=', viewport-fit=cover';if(/iP(hone|ad|od)/.test(u)||/Mac/.test(u)&&n.maxTouchPoints>1)c+=', maximum-scale=1';v.content=c}var st=document.createElement('style');st.textContent='@view-transition{navigation:auto}';document.head.appendChild(st);function k(e,A){var t=s&&s.getItem('cbNav');if(!t&&A&&A.navigationType==='traverse'&&A.from&&A.entry&&A.entry.index<A.from.index)t='back';return t||'forward'}function z(t,y){if(t){t.types.add(y);[t.ready,t.finished,t.updateCallbackDone].forEach(function(p){p&&p.catch(function(){})})}}w.addEventListener('pageswap',function(e){z(e.viewTransition,k(e,e.activation))});w.addEventListener('pagereveal',function(e){z(e.viewTransition,k(e,w.navigation&&navigation.activation));try{s.removeItem('cbNav')}catch(x){}})}(document.documentElement,window)</script>
+<title>Portal de clientes · Claraboya</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1F2426">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/icon-32.png">
+<link rel="apple-touch-icon" href="../img/app-180.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="preload" href="../fonts/bebas.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../herramientas/assets/tools.css">
+<link rel="stylesheet" href="../herramientas/assets/app.css">
+<script src="../herramientas/assets/tools.js" defer></script>
+<script src="../herramientas/assets/pwa.js" defer></script>
+<script src="../herramientas/assets/app.js" defer></script>
+<style>
+  .pc{ width:min(100% - 32px, 760px); margin:0 auto; padding:22px 0 56px; display:grid; gap:14px; }
+  .pc [hidden]{ display:none !important; }
+  .pc__marca{ display:flex; align-items:center; gap:10px; }
+  .pc__marca img{ width:34px; height:34px; }
+  .pc__marca span{ font:400 22px/1 var(--display); letter-spacing:.08em; }
+  .pc h1{ margin:6px 0 0; font:400 clamp(34px,9vw,52px)/.95 var(--display); letter-spacing:.01em; }
+  .pc__sub{ margin:0; color:var(--soft); font-size:15px; line-height:1.5; }
+  .pc__caja{ background:var(--ink-2); border-radius:14px; padding:16px; display:grid; gap:12px; }
+  .pc__caja h2{ margin:0; font:400 24px/1 var(--display); letter-spacing:.03em; }
+  .pc__btn{ display:flex; align-items:center; justify-content:center; gap:10px; min-height:50px; border-radius:10px; border:0; background:var(--paper); color:#1F2426; font:700 15px var(--body); cursor:pointer; text-decoration:none; }
+  .pc__btn svg{ width:20px; height:20px; }
+  .pc__gis{ min-height:44px; display:flex; justify-content:center; }
+  .pc__fila{ display:flex; align-items:center; gap:12px; padding:12px 0; border-top:1px solid var(--line); color:var(--paper); text-decoration:none; }
+  .pc__fila:first-of-type{ border-top:0; }
+  .pc__fila b{ display:block; font-size:15px; font-weight:600; overflow-wrap:anywhere; }
+  .pc__fila small{ display:block; color:var(--soft); font-size:12.5px; margin-top:2px; }
+  .pc__t{ flex:1; min-width:0; }
+  .pc__etapa{ flex:none; padding:5px 10px; border-radius:99px; font-size:12px; font-weight:700; background:var(--ink-3); color:var(--paper); }
+  .pc__etapa[data-e="terminado"]{ background:rgba(124,196,176,.18); color:var(--green); }
+  .pc__etapa[data-e="proceso"]{ background:rgba(217,120,122,.18); color:var(--rosa); }
+  .pc__nuevo{ flex:none; padding:3px 8px; border-radius:99px; font-size:11px; font-weight:700; background:var(--rosa); color:#1F2426; }
+  .pc__ico{ flex:none; width:38px; height:38px; border-radius:10px; display:grid; place-items:center; background:var(--ink-3); color:var(--rosa); }
+  .pc__ico svg{ width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .pc__vacio{ margin:0; color:var(--soft); font-size:14px; }
+  .pc__admin{ background:#2A0A0B; border:1px solid rgba(217,120,122,.35); border-radius:14px; padding:14px 16px; display:grid; gap:10px; }
+  .pc__admin label{ font-size:13px; color:var(--soft); display:grid; gap:6px; }
+  .pc__admin select{ min-height:44px; border-radius:8px; border:1px solid var(--line); background:var(--ink); color:var(--paper); padding:0 10px; font:inherit; }
+  .pc__avisos{ margin:0; padding-left:18px; color:var(--rosa); font-size:13px; line-height:1.5; }
+  .pc__pie{ display:flex; flex-wrap:wrap; gap:8px 16px; justify-content:space-between; color:var(--faint); font-size:12.5px; }
+  .pc__pie a, .pc__pie button{ color:var(--soft); background:none; border:0; font:inherit; text-decoration:underline; cursor:pointer; padding:0; }
+  .pc__estado{ margin:0; color:var(--soft); }
+  html[data-app] .pc__marca{ display:none; }
+</style>
+</head>
+<body data-tool="cliente" data-app-title="Clientes">
+<main class="pc">
+  <div class="pc__marca"><img src="../img/app-logo.svg" alt="" width="34" height="34"><span>CLARABOYA</span></div>
+
+  <p class="pc__estado" id="estado">Cargando…</p>
+
+  <!-- entrar -->
+  <section id="vEntrar" hidden>
+    <h1>Portal de clientes</h1>
+    <p class="pc__sub">Si grabás, producís o mezclás con nosotros, acá ves en qué está cada tema y escuchás o bajás todo lo que te mandamos.</p>
+    <div class="pc__caja" style="margin-top:14px">
+      <div class="pc__gis" id="gis"></div>
+      <a class="pc__btn" id="btnApp" hidden href="#"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.5c-.5-1.4-.8-2.9-.8-4.5s.3-3.1.8-4.5l-7.9-6.2C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>Entrar con Google</a>
+      <p class="pc__vacio" id="entrarNota">Entrás con la cuenta de Google con la que te compartimos tu carpeta de Drive.</p>
+    </div>
+  </section>
+
+  <!-- adentro -->
+  <section id="vAdentro" hidden style="display:grid;gap:14px">
+    <div class="pc__admin" id="admin" hidden>
+      <label>Ver el portal como <select id="como"></select></label>
+      <ul class="pc__avisos" id="avisos"></ul>
+    </div>
+    <div>
+      <h1 id="hola">Hola</h1>
+      <p class="pc__sub" id="holaSub"></p>
+    </div>
+    <div class="pc__caja"><h2>Mis temas</h2><div id="temas"></div></div>
+    <div class="pc__caja"><h2>Mis archivos</h2><div id="archivos"></div></div>
+  </section>
+
+  <div class="pc__pie">
+    <a href="../privacidad/">Privacidad y uso del portal</a>
+    <button type="button" id="salir" hidden>Salir</button>
+  </div>
+</main>
+<script src="portal.js"></script>
+</body>
+</html>

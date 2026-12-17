@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>!function(d,w){var s,a,L=location.search,q=/[?&]app=1(&|$)/.test(L),n=navigator,u=n.userAgent;try{s=w.sessionStorage;if(q||d.hasAttribute('data-app'))s.setItem('cbApp','1');if(/[?&]app=0(&|$)/.test(L))s.removeItem('cbApp')}catch(e){}a=d.hasAttribute('data-app')||q||!!w.Capacitor||!!(s&&s.getItem('cbApp')==='1');try{a=a||matchMedia('(display-mode: standalone)').matches||n.standalone===true}catch(e){}if(!a)return;d.setAttribute('data-app','');var v=document.querySelector('meta[name=viewport]');if(v){var c=v.content;if(c.indexOf('viewport-fit')<0)c+=', viewport-fit=cover';if(/iP(hone|ad|od)/.test(u)||/Mac/.test(u)&&n.maxTouchPoints>1)c+=', maximum-scale=1';v.content=c}var st=document.createElement('style');st.textContent='@view-transition{navigation:auto}';document.head.appendChild(st);function k(e,A){var t=s&&s.getItem('cbNav');if(!t&&A&&A.navigationType==='traverse'&&A.from&&A.entry&&A.entry.index<A.from.index)t='back';return t||'forward'}function z(t,y){if(t){t.types.add(y);[t.ready,t.finished,t.updateCallbackDone].forEach(function(p){p&&p.catch(function(){})})}}w.addEventListener('pageswap',function(e){z(e.viewTransition,k(e,e.activation))});w.addEventListener('pagereveal',function(e){z(e.viewTransition,k(e,w.navigation&&navigation.activation));try{s.removeItem('cbNav')}catch(x){}})}(document.documentElement,window)</script>
+<title>Privacidad y uso del portal · Claraboya</title>
+<meta name="theme-color" content="#1F2426">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/icon-32.png">
+<link rel="stylesheet" href="../herramientas/assets/tools.css">
+<link rel="stylesheet" href="../herramientas/assets/app.css">
+<script src="../herramientas/assets/app.js" defer></script>
+<style>
+  .lg{ width:min(100% - 32px, 720px); margin:0 auto; padding:24px 0 56px; color:var(--soft); font-size:15px; line-height:1.6; }
+  .lg h1{ margin:0 0 6px; color:var(--paper); font:400 clamp(32px,8vw,46px)/1 var(--display); }
+  .lg h2{ margin:26px 0 6px; color:var(--paper); font:400 24px/1 var(--display); letter-spacing:.03em; }
+  .lg b{ color:var(--paper); } .lg a{ color:var(--rosa); }
+</style>
+</head>
+<body data-app-title="Privacidad">
+<main class="lg">
+  <h1>Privacidad y uso del portal</h1>
+  <p>Vale para el portal de clientes de Claraboya Estudio (Vicente López, Buenos Aires) en la web y en la app. Las herramientas para músicos no piden datos: lo que guardan queda en tu teléfono.</p>
+
+  <h2>Qué datos usamos</h2>
+  <p>Cuando entrás con Google recibimos <b>tu mail y tu nombre</b>. No recibimos tu contraseña ni nada de tu cuenta de Google más allá de eso.</p>
+  <p>Con tu mail buscamos tus trabajos en nuestra planilla interna y la carpeta de Drive que ya compartimos con vos, y te mostramos <b>el nombre de cada tema, en qué etapa está y tus archivos</b>.</p>
+  <p>En tu teléfono queda guardada la sesión (para que no tengas que entrar cada vez) y qué archivos ya viste. Nada más.</p>
+
+  <h2>Qué no hacemos</h2>
+  <p>No vendemos ni compartimos tus datos, no mostramos publicidad y no usamos tus archivos para otra cosa que tu trabajo con nosotros. No guardamos tu ubicación, fotos ni contactos.</p>
+
+  <h2>Quién puede entrar</h2>
+  <p>Solo los clientes que habilitamos, con el mail que nos pasaron, y cada uno ve únicamente lo suyo. Si compartís tu cuenta, la otra persona va a ver lo mismo que vos. Podemos pausar un acceso si se usa para otra cosa que no sea seguir tu trabajo con el estudio.</p>
+
+  <h2>Cuánto tiempo y cómo borrarlo</h2>
+  <p>La sesión dura 30 días o hasta que toques «Salir». Si querés que te demos de baja del portal, escribinos por <a href="https://wa.me/5491168499750">WhatsApp</a> y lo hacemos al momento.</p>
+
+  <h2>Cambios</h2>
+  <p>Si cambiamos algo de esto, lo actualizamos en esta página. Última actualización: diciembre de 2026.</p>
+</main>
+</body>
+</html>

@@ -26,6 +26,13 @@
                 <data android:mimeType="video/x-matroska" />
                 <data android:mimeType="video/x-ms-asf" />
             </intent-filter>
+            <!-- vuelta del portal de clientes después de entrar con Google en el navegador -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="claraboya" android:host="cliente" />
+            </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
