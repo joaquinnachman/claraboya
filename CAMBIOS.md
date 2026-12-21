@@ -3,7 +3,7 @@
 Una sola versión para todo: la web, las herramientas y las apps.
 La versión vive en el archivo `VERSION`. Lo nuevo se anota en "Próxima versión" y sale los lunes.
 
-## Próxima versión
+## 7.4.1 — 21/12/2026
 - Piano: el sonido «Piano» ahora es un piano de cola grabado de verdad (Salamander Grand Piano, un Yamaha C5), que suena más suave o más fuerte según dónde tocás la tecla. También suena así en Calentar la voz y en Entrenamiento de oído, y anda sin internet.
 
 ## 7.4.0 — 7/12/2026
