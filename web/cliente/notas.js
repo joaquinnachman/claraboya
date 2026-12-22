@@ -1,5 +1,5 @@
 /* Devoluciones: notas con el minuto sobre lo que está sonando, y aprobar una versión. Vive adentro de la barra para escuchar.
-   window.PortalNotas = { iniciar({ api, esc, quien }), cargar(cliente, como), mostrar(archivo) } */
+   window.PortalNotas = { iniciar({ api, esc, quien }), cargar(cliente, como), mostrar(archivo), recibir(charla) } */
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
@@ -19,7 +19,7 @@
     $('rpMarcas').innerHTML = archivo && d ? de(archivo.id).filter(function (n) { return n.seg !== null && n.seg <= d; }).map(function (n) { return '<i' + (n.hecho ? ' data-h' : '') + ' style="left:' + (n.seg / d * 100).toFixed(2) + '%"></i>'; }).join('') : '';
   }
   function pintar() {
-    chips(); marcas();
+    chips(); marcas(); window.PortalSalida.pintar(C);
     if (!archivo) return;
     var l = de(archivo.id), ok = C.aprobadas[archivo.id];
     $('ntVer').textContent = l.length ? 'Notas (' + l.length + ')' : 'Notas';
@@ -96,6 +96,7 @@
       return api('charla' + (como ? '?como=' + encodeURIComponent(como) : '')).then(function (r) { if (este === turno && r.__status === 200) { C = r; pintar(); } }).catch(function () { /* sin notas por ahora */ });
     },
     mostrar: function (a) { if (!archivo || archivo.id !== a.id) { archivo = a; cerrar(); $('ntLista').hidden = !de(a.id).length; } pintar(); },
+    recibir: function (r) { C = r; pintar(); },
     marcas: marcas
   };
 })();

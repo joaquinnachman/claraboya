@@ -7,6 +7,8 @@
    - charla    GET   notas y mezclas aprobadas de ese cliente
    - nota, nota-cambio, aprobar   POST  escribir, borrar o marcar una nota; aprobar una versión
    - hizo      POST  qué usa el cliente (entrar, escuchar, bajar…): se anota en la planilla de actividad
+   - salida, comentario   POST  «Listo para salir»: la lista de cada tema con el master aprobado
+   - link, link-cortar    POST  links para mostrar un tema;  mostrar  GET  lo que ve quien abre uno (sin sesión)
    - avisos    GET   los últimos avisos (los lee la app de Android); suscribir, desuscribir, probar  POST  notificaciones
 
    Datos: pestaña «Portal» de la planilla de la Oficina (Cliente | Mail de Google | Carpeta de Drive | Acceso),
@@ -25,6 +27,8 @@ import { verificarGoogle, leerHoja, archivosDe } from './google.mjs';
 import { armarProgreso } from './progreso.mjs';
 import { armarCuenta, leerAjustes } from './cuenta.mjs';
 import { anotar, pendiente, marcar, hechas, fechaHora } from './actividad.mjs';
+import { crearLink, linksDe, cortarLink, abrirLink } from './links.mjs';
+import { salidasDe, cambiarSalida, comentar, temaLimpio } from './salida.mjs';
 import { darPermiso, leerPermiso, seEscucha } from './permiso.mjs';
 import { clavesVapid } from './push.mjs';
 import { leerCharla, sumarNota, cambiarNota, aprobar, leerAvisos, avisar, notificar, suscribir, desuscribir, reloj, titulo } from './charla.mjs';
@@ -94,6 +98,23 @@ export async function clientes(E) {
   return cache.datos;
 }
 const deMail = (lista, email) => lista.find((c) => c.acceso && c.mails.includes(email));
+
+/* La próxima sesión: la escribe la app del estudio en la pestaña «Sesiones» de la planilla de actividad
+   (Cliente | Fecha | Desde | Hasta | Actualizado). Acá sale solo día y hora. El cliente se busca por la primera palabra del nombre,
+   como en el calendario: si dos comparten esa palabra, no se le muestra a ninguno. */
+const primera = (s) => norm(s).split(/[\s\-–·]+/)[0];
+const HORA = /^([01]?\d|2[0-3]):[0-5]\d$/;
+export async function proximaSesion(E, lista, c, ahora = Date.now()) {
+  const hoja = lista.ajustes.actividad, k = primera(c.nombre);
+  if (!hoja || !k || lista.filter((x) => primera(x.nombre) === k).length !== 1) return null;
+  try {
+    const l = (await leerHoja(E.sa, hoja, 'Sesiones!A2:E80'))
+      .filter((f) => primera(f[0]) === k && /^20\d\d-\d\d-\d\d$/.test(f[1] || '') && HORA.test(f[2] || '') && HORA.test(f[3] || ''))
+      .filter((f) => Date.parse(`${f[1]}T${f[3].padStart(5, '0')}:00-03:00`) > ahora && ahora - Date.parse(f[4]) < 8 * 864e5)   // si hace mucho que no se actualiza, puede haber cambiado
+      .sort((a, b) => (a[1] + a[2].padStart(5, '0')).localeCompare(b[1] + b[2].padStart(5, '0')));
+    return l.length ? { fecha: l[0][1], desde: l[0][2], hasta: l[0][3] } : null;
+  } catch { return null; }
+}
 
 // La planilla del cliente es una de las sueltas en la carpeta: primero las que se llaman PRODU o PROJECT.
 export async function leerPlanilla(E, sueltos, ajustes, hoy) {
@@ -167,6 +188,17 @@ export function crear(store, E = entorno()) {
         return json(req, { sesion: d.s });
       }
 
+      // lo que ve quien abre un link compartido: no tiene sesión
+      if (ruta === 'mostrar' && req.method === 'GET') {
+        const lista = await clientes(E), d = await abrirLink(store, new URL(req.url).searchParams.get('l'), lista);
+        if (!d) return json(req, { error: 'Este link ya no está disponible.' }, 404);
+        if (!d.admin) {
+          const k = 'uso/' + new URL(req.url).searchParams.get('l'), antes = await store.get(k, { type: 'json' });
+          if (!antes || Date.now() - antes.t > 30 * 60000) { await store.setJSON(k, { t: Date.now() }); await anotar(store, E, lista.ajustes.actividad, 'Uso', [fechaHora(), d.cliente, 'Alguien con el link', 'Abrieron su link', d.titulo]); }
+        }
+        return json(req, { titulo: d.titulo, artista: d.artista, vence: d.x });
+      }
+
       const escribe = req.method === 'POST';
       if (!escribe && req.method !== 'GET') return new Response(null, { status: 405, headers: cors(req) });
       if (escribe && !ORIGENES.has(req.headers.get('origin') || '')) return new Response(null, { status: 403 });
@@ -184,7 +216,7 @@ export function crear(store, E = entorno()) {
       if (ruta === 'charla') {
         const como = new URL(req.url).searchParams.get('como');
         const c = admin && como ? lista.find((x) => x.nombre === como) : propio;
-        return json(req, c && c.carpeta ? await leerCharla(store, c.carpeta, hechas(E, lista.ajustes.actividad, c.carpeta)) : { notas: {}, aprobadas: {} });
+        return json(req, c && c.carpeta ? await charlaDe(store, E, lista, c) : { notas: {}, aprobadas: {}, salidas: {}, links: [] });
       }
       if (ruta === 'yo') {
         return json(req, {
@@ -207,7 +239,7 @@ export function crear(store, E = entorno()) {
           }));
           planilla = await leerPlanilla(E, d.archivos.filter((f) => !f.ruta.length), lista.ajustes);
         }
-        return json(req, { cliente: c.nombre, temas: c.temas, ...planilla, carpetas, archivos, sinCarpeta: !c.carpeta, comoAdmin: admin && !!como });
+        return json(req, { cliente: c.nombre, temas: c.temas, ...planilla, proxima: await proximaSesion(E, lista, c), carpetas, archivos, sinCarpeta: !c.carpeta, comoAdmin: admin && !!como });
       }
       return json(req, { error: 'No existe.' }, 404);
     } catch {
@@ -238,6 +270,12 @@ async function hizo(req, d, { store, E, s, lista, admin, propio }) {
   return new Response(null, { status: 204, headers: cors(req) });
 }
 
+// Todo lo escrito sobre los temas de un cliente
+async function charlaDe(store, E, lista, c) {
+  const [charla, salidas, links] = await Promise.all([leerCharla(store, c.carpeta, hechas(E, lista.ajustes.actividad, c.carpeta)), salidasDe(store, c.carpeta), linksDe(store, c.carpeta)]);
+  return { ...charla, salidas, links };
+}
+
 /* ---------- escribir (siempre sobre la carpeta de quien entró; el admin, sobre la del cliente que está mirando) ---------- */
 async function escribir(req, ruta, { store, E, s, lista, admin, propio }) {
   let d;
@@ -251,6 +289,10 @@ async function escribir(req, ruta, { store, E, s, lista, admin, propio }) {
 
   const c = admin && d.como ? lista.find((x) => x.nombre === d.como) : propio;
   if (!c || !c.carpeta) return json(req, { error: 'Falta la carpeta de ese cliente.' }, 404);
+  if (ruta === 'link-cortar') {   // un link se corta aunque el archivo ya no esté
+    if (!await cortarLink(store, c.carpeta, d.token)) return json(req, { error: 'Ese link ya no estaba.' }, 404);
+    return json(req, await charlaDe(store, E, lista, c));
+  }
   const archivo = leerPermiso(E.secreto, d.oir);   // prueba que ese archivo es de los que se le mostraron
   if (!archivo) return json(req, { error: 'Actualizá la página y probá de nuevo.' }, 400);
   const de = admin ? 'estudio' : 'cliente', quien = admin ? 'Claraboya' : (s.n || c.nombre).slice(0, 60), nombre = String(d.nombre || '').slice(0, 200), tema = titulo(nombre) || 'un tema';
@@ -274,8 +316,32 @@ async function escribir(req, ruta, { store, E, s, lista, admin, propio }) {
     await aprobar(store, c.carpeta, archivo, !!d.si, { quien, nombre });
     if (!admin) await alEstudio(d.si ? { titulo: c.nombre + ' aprobó ' + tema, texto: 'Versión aprobada: ' + nombre } : { titulo: c.nombre + ' sacó la aprobación de ' + tema, texto: nombre }, 'ok-' + archivo);
     if (!admin) await anotar(store, E, hoja, 'Pendientes', pendiente(crypto.randomUUID(), c, quien, d.si ? 'Aprobó' : 'Sacó la aprobación', tema, '', nombre, archivo, nombre));
+  } else if (ruta === 'link') {
+    const que = temaLimpio(d.tema) || tema, l = await crearLink(store, { carpeta: c.carpeta, archivo, titulo: que, artista: c.nombre, quien, admin, dias: Number(d.dias) });
+    if (l.error) return json(req, { error: l.error }, 400);
+    if (!admin) await anotar(store, E, hoja, 'Uso', [fechaHora(), c.nombre, quien, 'Compartió un tema', que]);
+    return json(req, { ...await charlaDe(store, E, lista, c), token: l.token });
+  } else if (ruta === 'salida' || ruta === 'comentario') {
+    const que = temaLimpio(d.tema);
+    if (!que || !await store.get(`ok/${c.carpeta}/${archivo}`, { type: 'json' })) return json(req, { error: 'Primero aprobá el master de ese tema.' }, 400);
+    if (ruta === 'salida') {
+      const r = await cambiarSalida(store, c.carpeta, que, d);
+      if (r.error) return json(req, { error: r.error }, 400);
+      if (r.recien && !admin) {
+        const texto = 'Sale el ' + r.fecha.split('-').reverse().map(Number).join('/');
+        await alEstudio({ titulo: c.nombre + ' ya tiene todo para publicar ' + que, texto }, 'salida-' + archivo);
+        await anotar(store, E, hoja, 'Pendientes', pendiente(crypto.randomUUID(), c, quien, 'Tiene todo para publicar', que, '', texto, '', nombre));
+      }
+    } else {
+      if (admin) return json(req, { error: 'El comentario lo escribe el cliente.' }, 403);
+      const r = await comentar(store, c.carpeta, que, d);
+      if (r.error) return json(req, { error: r.error }, 400);
+      const texto = [r.texto, r.texto && (d.publicar ? 'Podemos publicarlo: sí.' : 'Podemos publicarlo: no.'), 'De la maqueta al master: ' + (d.maqueta ? 'sí, podemos mostrarlo.' : 'no.')].filter(Boolean).join('\n');
+      await alEstudio({ titulo: c.nombre + ' dejó un comentario sobre ' + que, texto }, 'comentario-' + archivo);
+      await anotar(store, E, hoja, 'Pendientes', pendiente(crypto.randomUUID(), c, quien, 'Dejó un comentario sobre', que, '', texto, '', nombre));
+    }
   } else return json(req, { error: 'No existe.' }, 404);
-  return json(req, await leerCharla(store, c.carpeta, hechas(E, hoja, c.carpeta)));
+  return json(req, await charlaDe(store, E, lista, c));
 }
 
 export default (req) => crear(getStore({ name: 'portal', consistency: 'strong' }))(req);

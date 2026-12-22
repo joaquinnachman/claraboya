@@ -158,6 +158,26 @@
   .nt__chip i{ display:inline-block; margin:5px 5px 0 0; padding:2px 8px; border-radius:99px; font:600 11px var(--body); background:rgba(217,120,122,.18); color:#EBA3A4; }
   .nt__chip i.nt__ok{ background:rgba(124,196,176,.18); color:var(--green); }
 
+  /* comparar, compartir y listo para salir */
+  .cm__l{ display:flex; gap:7px; overflow-x:auto; padding:2px 0; scrollbar-width:thin; }
+  .rp .cm__v{ flex:none; } .rp .cm__v[aria-pressed="true"]{ background:var(--rosa); color:#1F2426; border-color:transparent; } .cm__v[data-carga]{ animation:rpLate 1s ease-in-out infinite; }
+  .lk__p{ margin:0; font-size:13px; color:var(--soft); line-height:1.4; }
+  .lk__f{ display:flex; align-items:center; gap:7px; padding:8px 0; border-top:1px solid var(--line); }
+  .lk__f:first-child{ border-top:0; } .lk__f > span{ flex:1; min-width:0; overflow-wrap:anywhere; font-size:14.5px; }
+  .lk__f b{ display:block; font-weight:600; } .lk__f small{ color:var(--soft); font-size:12px; }
+  .rp__b .nt__b{ min-height:40px; padding:0 13px; border-radius:99px; border:1px solid var(--line); background:none; color:var(--paper); font:600 12.5px var(--body); cursor:pointer; }
+  .sa{ border-top:1px solid var(--line); } .sa:first-child{ border-top:0; }
+  .sa summary{ display:flex; align-items:center; gap:10px; min-height:46px; } .sa summary b{ flex:1; min-width:0; font-size:15px; font-weight:600; overflow-wrap:anywhere; }
+  .sa__d{ display:grid; gap:4px; padding-bottom:12px; }
+  .sa__p{ display:flex; align-items:center; gap:12px; min-height:48px; padding:5px 0; cursor:pointer; }
+  .sa__p input[type=checkbox]{ flex:none; width:22px; height:22px; accent-color:var(--green); margin:0; } .sa__p > span{ flex:1 1 180px; min-width:0; }
+  .sa__p b{ display:block; font-size:14.5px; font-weight:600; } .sa__p small{ display:block; font-size:12.5px; color:var(--soft); line-height:1.4; }
+  .sa__p--f{ flex-wrap:wrap; } .sa__p--f input{ min-height:42px; padding:0 10px; border-radius:9px; border:1px solid var(--line); background:var(--ink-3); color:var(--paper); color-scheme:dark; font:400 16px var(--body); }
+  .sa .nt__min{ display:flex; align-items:center; gap:10px; min-height:40px; font-size:14px; } .sa .nt__min input{ width:20px; height:20px; margin:0; flex:none; }
+  .sa .pr__acc button{ background:var(--paper); color:#1F2426; }
+  .pc .se__prox{ margin:14px 0 0; padding:12px 14px; border-radius:12px; background:var(--bordo); display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; font-size:15px; }
+  .se__prox small{ flex:0 0 100%; font-size:12.5px; opacity:.85; } .se__prox b{ font-weight:700; font-size:17px; }
+
   /* pedir una sesión, avisos y novedades */
   .se__dia{ display:flex; align-items:center; flex-wrap:wrap; gap:7px; padding:9px 0; border-top:1px solid var(--line); }
   .se__dia:first-child{ border-top:0; }
@@ -181,7 +201,7 @@
   .ar__mas > summary{ display:flex; align-items:center; gap:8px; font-size:13.5px; font-weight:600; min-height:36px; color:var(--soft); }
   .ar__drive{ font-size:12.5px; color:var(--soft); justify-self:start; }
   @media (max-width:420px){ .ar__dentro{ padding-left:12px; margin-left:8px; } }
-  @media (prefers-reduced-motion:reduce){ .pc__flecha{ transition:none; } .rp__play[data-carga]{ animation:none; opacity:.6; } }
+  @media (prefers-reduced-motion:reduce){ .pc__flecha{ transition:none; } .rp__play[data-carga]{ animation:none; opacity:.6; } .cm__v[data-carga]{ animation:none; opacity:.6; } }
   .pc__admin{ background:#2A0A0B; border:1px solid rgba(217,120,122,.35); border-radius:14px; padding:14px 16px; display:grid; gap:10px; }
   .pc__admin label{ font-size:13px; color:var(--soft); display:grid; gap:6px; }
   .pc__admin select{ min-height:44px; border-radius:8px; border:1px solid var(--line); background:var(--ink); color:var(--paper); padding:0 10px; font:inherit; }
@@ -219,12 +239,15 @@
     <div>
       <h1 id="hola">Hola</h1>
       <p class="pc__sub" id="holaSub"></p>
+      <p class="se__prox" id="proxima" hidden></p>
       <a class="ct__aviso" id="ctAviso" href="#cajaCuenta" hidden></a>
     </div>
     <div class="pc__caja"><h2>Cómo vienen tus temas</h2><div id="temas"></div></div>
+    <div class="pc__caja" id="cajaSalida" hidden><h2>Listo para salir</h2><p>Ya aprobaste el master. Esto es lo que queda para publicarlo:</p><div id="salida"></div></div>
     <div class="pc__caja" id="cajaCuenta" hidden><h2>Mi cuenta</h2><div id="cuenta"></div></div>
     <div class="pc__caja" id="cajaSesion"><h2>Pedir una sesión</h2><div id="sesion"></div></div>
     <div class="pc__caja"><h2>Mis archivos</h2><div class="ar" id="archivos"></div></div>
+    <div class="pc__caja" id="cajaLinks" hidden><h2>Links que compartiste</h2><p>Quien tenga el link puede escuchar ese tema hasta que venza. Cortalo cuando quieras.</p><div class="rp__b" id="links"></div></div>
     <div class="pc__caja" id="cajaAvisos" hidden><h2>Notificaciones</h2><p id="avTexto"></p><div class="pr__acc"><button type="button" id="avBoton" hidden>Activar</button><button type="button" id="avProbar" hidden>Probar</button></div></div>
   </section>
 
@@ -246,8 +269,21 @@
   <div class="rp__linea"><span id="rpVa">0:00</span><span class="rp__pista"><input type="range" id="rpPos" min="0" max="1000" value="0" step="1" aria-label="Posición"><span id="rpMarcas" aria-hidden="true"></span></span><span id="rpDura">0:00</span></div>
   <div class="nt__acc">
     <button type="button" class="nt__b" id="ntNueva">Dejar una nota acá</button>
+    <button type="button" class="nt__b" id="cmVer" aria-expanded="false" hidden>Comparar versiones</button>
+    <button type="button" class="nt__b" id="lkVer" aria-expanded="false">Compartir</button>
     <button type="button" class="nt__b" id="ntVer" hidden>Notas</button>
     <button type="button" class="nt__b nt__b--ok" id="ntAprobar" hidden>Aprobar esta versión</button>
+  </div>
+  <div id="cm" class="nt__form" hidden>
+    <div class="cm__l" id="cmLista" role="group" aria-label="Versiones"></div>
+    <label class="nt__min"><input type="checkbox" id="cmParejo" checked> <span>Al mismo volumen</span></label>
+    <p class="nt__aviso" id="cmNota" role="status" hidden></p>
+  </div>
+  <div id="lk" class="nt__form" hidden>
+    <p class="lk__p">Un link para que alguien escuche este tema sin entrar al portal.</p>
+    <div class="nt__acc"><button type="button" class="nt__b nt__b--si" data-dias="7">Crear por 7 días</button><button type="button" class="nt__b" data-dias="30">Por 30 días</button></div>
+    <p class="nt__aviso" id="lkAviso" role="status" hidden></p>
+    <div id="lkLista"></div>
   </div>
   <form id="ntForm" class="nt__form" hidden>
     <label class="nt__min"><input type="checkbox" id="ntConMin" checked> <span id="ntMin">En 0:00</span></label>
@@ -261,6 +297,8 @@
 <script src="../herramientas/assets/turnos.js"></script>
 <script src="bajar.js"></script>
 <script src="escuchar.js"></script>
+<script src="comparar.js"></script>
+<script src="salida.js"></script>
 <script src="notas.js"></script>
 <script src="avisos.js"></script>
 <script src="portal.js"></script>

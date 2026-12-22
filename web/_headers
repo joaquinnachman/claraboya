@@ -25,6 +25,9 @@
 /uso/*
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-cache
+/escuchar/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-cache
 /cliente/*
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-cache

@@ -160,6 +160,11 @@
   });
 
   /* ---------- pedir una sesión: los turnos libres de los próximos días, por WhatsApp ---------- */
+  function pintarProxima(d) {
+    var p = d.proxima, c = $('proxima'); c.hidden = !p; if (!p) return;
+    var f = new Date(p.fecha + 'T12:00:00'), hora = function (x) { return x.replace(/^0/, '').replace(/:00$/, ''); };
+    c.innerHTML = '<small>Tu próxima sesión</small><b>' + esc(O.capital(f.toLocaleDateString('es-AR', { weekday: 'long' })) + ' ' + f.getDate() + ' de ' + f.toLocaleDateString('es-AR', { month: 'long' })) + '</b><span>de ' + esc(hora(p.desde)) + ' a ' + esc(hora(p.hasta)) + ' h</span>';
+  }
   function pintarSesion(d) {
     var T = window.CBTurnos, hoy = T.hoy(), cierre = T.cierreDe(hoy), hola = 'Hola! Soy ' + d.cliente + '. ';
     var link = function (msg) { return 'https://wa.me/5491168499750?text=' + encodeURIComponent(hola + msg); };
@@ -208,7 +213,10 @@
   }
   function grupo(titulo, items, clase) { return items.length ? '<div class="ar__g ' + (clase || '') + '"><h3>' + titulo + '</h3>' + items.map(filaArchivo).join('') + '</div>' : ''; }
   function plegado(titulo, items) { return items.length ? '<details class="ar__mas"><summary>' + FLECHA + titulo + ' (' + items.length + ')</summary><div>' + items.map(filaArchivo).join('') + '</div></details>' : ''; }
+  var hermanas = {};   // de cada versión, todas las de su tema (para comparar)
   function grupos(g) {
+    var v = g.versiones.filter(function (x) { return x.f.oir && x.clase === 'audio'; });
+    v.forEach(function (x) { hermanas[x.f.id] = v; });
     return grupo('Última versión', g.versiones.slice(0, 1), 'ar__ult') + plegado('Versiones anteriores', g.versiones.slice(1)) +
       grupo('Karaoke y sin algún instrumento', g.variantes) + grupo('Letras, acordes y notas', g.letras) + grupo('Maquetas y referencias', g.maquetas) + grupo('Fotos y videos', g.fotos) + grupo('Otros', g.otros);
   }
@@ -246,11 +254,35 @@
     var bajar = e.target.closest('[data-bajar]'), b = bajar || e.target.closest('[data-oir]'); if (!b || !datos) return;
     var id = b.getAttribute(bajar ? 'data-bajar' : 'data-oir'), f = datos.archivos.filter(function (x) { return x.oir === id; })[0]; if (!f) return;
     if (bajar) { hizo('bajo', { oir: f.oir, nombre: f.nombre }); return window.PortalBajar(f, urlDe(f), bajar, NATIVE, BAJAR); }
-    hizo('escucho', { oir: f.oir, nombre: f.nombre });
     var x = O.leer(f), tema = x.tema ? temaDe(f, x) : '';
     window.PortalEscuchar.tocar({ id: f.oir, url: urlDe(f), titulo: tema || x.titulo, info: tema ? x.titulo : f.carpeta, link: f.link, video: x.clase === 'video' });
-    window.PortalNotas.mostrar({ id: f.id, oir: f.oir, nombre: f.nombre, aprobable: x.grupo === 'versiones' });
+    suena(f, x, tema);
   });
+  // lo que acompaña a lo que está sonando: notas, versiones para comparar y link para compartir
+  function suena(f, x, tema) {
+    hizo('escucho', { oir: f.oir, nombre: f.nombre });
+    window.PortalNotas.mostrar({ id: f.id, oir: f.oir, nombre: f.nombre, aprobable: x.grupo === 'versiones' });
+    window.PortalSalida.mostrar({ id: f.id, oir: f.oir, nombre: f.nombre, tema: tema || x.titulo });
+    window.PortalComparar.mostrar({ id: f.oir }, listaComparar(f, tema));
+  }
+  var comparables = {};
+  function listaComparar(f, tema) {
+    var h = hermanas[f.id]; if (!h || h.length < 2) return [];
+    var k = h[0].f.id; if (comparables[k]) return comparables[k];
+    return (comparables[k] = h.map(function (y) {
+      var igual = h.filter(function (z) { return z.titulo === y.titulo; }).length > 1, t = y.titulo + (igual ? ' · ' + (/\.([a-z0-9]{2,5})$/i.exec(y.f.nombre) || ['', fechaDe(y)])[1].toLowerCase() : '');
+      return { id: y.f.oir, url: urlDe(y.f), titulo: t, titulo_: tema || y.titulo, info: t, nombre: y.f.nombre, link: y.f.link, alElegir: function () { suena(y.f, y, tema); } };
+    }));
+  }
+  function fechaDe(y) { return O.fechaCorta(y.t); }
+  // los masters: los que pueden pasar a «Listo para salir» cuando se aprueban
+  function mastersDe(d) {
+    return d.archivos.map(O.leer).filter(function (x) {
+      if (x.grupo !== 'versiones' || !x.f.oir) return false;
+      if (/MASTER/.test(O.norm(x.f.nombre)) && !/PRE ?MASTER/.test(O.norm(x.f.nombre))) return true;
+      return (d.progreso || []).some(function (t) { var c = O.carpetaDeTema(t.nombre, d.carpetas); return t.fases.master === 1 && (O.norm(t.nombre) === x.tema || (c && x.f.en === c.id)); });
+    }).sort(function (a, b) { return b.t - a.t; }).map(function (x) { return { id: x.f.id, oir: x.f.oir, nombre: x.f.nombre, tema: O.capital((x.tema ? temaDe(x.f, x) : x.titulo).toLowerCase()) }; });
+  }
   function urlDe(f) { return API.replace(/portal\/$/, 'portal-audio') + '?p=' + encodeURIComponent(f.oir); }
   function temaDe(f, x) {
     var c = datos.carpetas.filter(function (y) { return y.id === f.en; })[0], n = c && O.norm(c.nombre);
@@ -283,13 +315,14 @@
 
   function pintar(d, quien) {
     d.carpetas = d.carpetas || [];
-    datos = d;
+    datos = d; hermanas = {}; comparables = {};
     var nombre = quien.admin && d.comoAdmin ? d.cliente : (quien.nombre || d.cliente).split(' ')[0];
     $('hola').textContent = 'Hola, ' + nombre;
     var v = vistos();
     limite = Math.max(v[d.cliente] || 0, Date.now() - 7 * 864e5);
     $('temas').innerHTML = pintarTemas(d);
-    pintarCuenta(d); pintarSesion(d);
+    pintarCuenta(d); pintarProxima(d); pintarSesion(d);
+    window.PortalSalida.cliente(d.comoAdmin ? d.cliente : null, mastersDe(d));
     window.PortalNotas.cargar(d.comoAdmin ? d.cliente : null);
     $('archivos').innerHTML = pintarArchivos(d);
     var nuevos = d.archivos.filter(esNuevo).length;
@@ -314,6 +347,7 @@
   function adentro(quien) {
     $('vEntrar').hidden = true; $('vAdentro').hidden = false; $('salir').hidden = false;
     window.PortalNotas.iniciar({ api: api, esc: esc, admin: quien.admin });
+    window.PortalSalida.iniciar({ api: api, esc: esc, admin: quien.admin });
     esAdmin = quien.admin; hizo('entro');
     window.PortalAvisos.iniciar({ alActivar: function () { hizo('avisos'); }, api: api, sesion: function () { return leer(K); }, vapid: vapid, nativo: NATIVE });
     if (!quien.admin) return cargarDatos(quien);
