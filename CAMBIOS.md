@@ -3,7 +3,7 @@
 Una sola versión para todo: la web, las herramientas y las apps.
 La versión vive en el archivo `VERSION`. Lo nuevo se anota en "Próxima versión" y sale los lunes.
 
-## Próxima versión
+## 7.5.0 — 22/12/2026
 - Portal de clientes (en preparación, todavía cerrado): el avance de cada tema de un vistazo, los archivos ordenados como en el Drive, escucharlos y bajarlos ahí mismo y el estado de cuenta.
 - Arreglos y ajustes.
 
