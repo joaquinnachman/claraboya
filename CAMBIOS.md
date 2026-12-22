@@ -3,7 +3,7 @@
 Una sola versión para todo: la web, las herramientas y las apps.
 La versión vive en el archivo `VERSION`. Lo nuevo se anota en "Próxima versión" y sale los lunes.
 
-## Próxima versión
+## 7.6.1 — 22/12/2026
 - Portal de clientes (en preparación, todavía cerrado): lo que hacen y piden los clientes le llega al estudio en un solo lugar.
 
 ## 7.6.0 — 22/12/2026
