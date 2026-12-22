@@ -53,8 +53,9 @@ export async function pedazoDe(sa, id, desde, hasta) {
   return { status: 206, rango, tipo, datos: await r.arrayBuffer() };
 }
 
-export async function leerHoja(sa, hoja, rango) {
-  const j = await pedir(sa, `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(hoja)}/values/${encodeURIComponent(rango)}`);
+// crudo = números y fechas como número, sin el formato de la planilla
+export async function leerHoja(sa, hoja, rango, crudo) {
+  const j = await pedir(sa, `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(hoja)}/values/${encodeURIComponent(rango)}${crudo ? '?valueRenderOption=UNFORMATTED_VALUE' : ''}`);
   return j.values || [];
 }
 

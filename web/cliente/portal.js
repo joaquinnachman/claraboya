@@ -62,6 +62,7 @@
     carpeta: '<path d="M3 6h6l2 2.5h10V19H3z"/>'
   };
   function ico(k) { return '<span class="pc__ico"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICO[k] + '</svg></span>'; }
+  var BAJAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 19.5h14"/></svg>';
   var FLECHA = '<svg class="pc__flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
   function cuantos(n, uno, varios) { return n + ' ' + (n === 1 ? uno : varios); }
 
@@ -107,10 +108,48 @@
       (sin.length ? '<div><p class="pr__sub">Todavía sin empezar</p><p class="pr__luego">' + sin.map(function (t) { return esc(t.nombre); }).join(' · ') + '</p></div>' : '') + '</div>';
   }
 
+  /* ---------- mi cuenta (la pestaña «$» de su planilla) ---------- */
+  var plata = function (n) { return '$' + Number(n).toLocaleString('es-AR', { maximumFractionDigits: 0 }); };
+  var dia = function (iso) { return iso ? O.fechaCorta(new Date(iso + 'T12:00:00').getTime()) : 'Sin fecha'; };
+  function titularCuenta(c) {
+    var cuando = 'del ' + c.desde + ' al ' + c.hasta + ' de ', ademas = c.delMes ? ' Lo de ' + c.mes + ' (' + plata(c.delMes) + ') se paga ' + cuando + c.proximo + '.' : '';
+    if (c.estado === 'favor') return ['A favor: ' + plata(c.saldo), 'Se descuenta solo de las próximas sesiones.', 1];
+    if (c.estado === 'aldia') return ['Estás al día', 'No tenés nada pendiente.', 1];
+    if (c.estado === 'chico') return ['Estás al día', 'Quedan ' + plata(c.saldo) + ', que se suman al próximo pago.', 1];
+    if (c.estado === 'proximo') return [plata(c.saldo), 'Próximo pago: ' + cuando + c.proximo + '.', 0];
+    if (c.estado === 'pagar') return [plata(c.anterior), 'Se paga hasta el ' + c.hasta + ' de ' + c.mes + '.' + ademas, 0];
+    return [plata(c.anterior), 'Pendiente de pago. Ponete al día para agendar la próxima sesión.' + ademas, 0];
+  }
+  function filaSesion(s) {
+    var info = [dia(s.fecha), s.horas && s.valor ? String(s.horas).replace('.', ',') + ' h × ' + plata(s.valor) : '', s.falta && s.falta < s.total ? 'pagaste ' + plata(s.total - s.falta) + ' de ' + plata(s.total) : ''].filter(Boolean).join(' · ');
+    return '<div class="ct__fila"><span>' + esc(s.que ? s.que.charAt(0).toUpperCase() + s.que.slice(1) : 'Sesión') + '<small>' + esc(info) + '</small></span><b>' + plata(s.falta || s.total) + '</b></div>';
+  }
+  function pintarCuenta(d) {
+    var c = d.cuenta, aviso = $('ctAviso');
+    $('cajaCuenta').hidden = !c; aviso.hidden = true;
+    if (!c) return;
+    var t = titularCuenta(c), hay = c.estado === 'pagar' || c.estado === 'pendiente' || c.estado === 'proximo';
+    var monto = c.estado === 'proximo' ? c.saldo : c.anterior;
+    if (c.estado === 'pagar' || c.estado === 'pendiente') { aviso.hidden = false; aviso.textContent = c.estado === 'pagar' ? 'Hasta el ' + c.hasta + ' se pagan ' + plata(monto) : 'Tenés ' + plata(monto) + ' pendientes'; }
+    var wa = 'https://wa.me/5491168499750?text=' + encodeURIComponent('Hola! Soy ' + d.cliente + '. Ya transferí ' + plata(monto) + ', te mando el comprobante.');
+    $('cuenta').innerHTML = '<div class="ct"><div class="ct__num"><strong' + (t[2] ? ' data-ok' : '') + '>' + esc(t[0]) + '</strong><p>' + esc(t[1]) + '</p></div>' +
+      (hay && c.alias ? '<div class="ct__pago"><span>Alias para transferir<b>' + esc(c.alias) + '</b>' + (c.titular ? 'A nombre de ' + esc(c.titular) : '') + '</span><span class="pr__acc" style="flex:none"><button type="button" data-copiar="' + esc(c.alias) + '">Copiar alias</button></span></div>' : '') +
+      (hay ? '<div class="pr__acc">' + (c.link ? '<a href="' + esc(c.link) + '" target="_blank" rel="noopener">Pagar</a>' : '') + '<a href="' + esc(wa) + '" target="_blank" rel="noopener">Avisar que pagué</a></div>' : '') +
+      (c.porPagar.length ? '<div class="ar__g"><h3>' + (hay ? 'Sesiones por pagar' : 'Lo que queda') + '</h3>' + c.porPagar.map(filaSesion).join('') + '</div>' : '') +
+      '<div>' + pliegue('Sesiones pagadas', c.pagadas.map(filaSesion)) + pliegue('Tus pagos', c.pagos.map(function (p) { return '<div class="ct__fila"><span>' + esc(dia(p.fecha)) + '</span><b>' + plata(p.monto) + '</b></div>'; })) + '</div></div>';
+  }
+  function pliegue(titulo, filas) { return filas.length ? '<details class="ar__mas"><summary>' + FLECHA + titulo + ' (' + filas.length + ')</summary><div>' + filas.join('') + '</div></details>' : ''; }
+  $('cuenta').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-copiar]'); if (!b) return;
+    var listo = function () { b.textContent = 'Copiado'; setTimeout(function () { b.textContent = 'Copiar alias'; }, 1800); };
+    if (navigator.clipboard) navigator.clipboard.writeText(b.getAttribute('data-copiar')).then(listo, function () { window.prompt('Copiá el alias:', b.getAttribute('data-copiar')); });
+    else window.prompt('Copiá el alias:', b.getAttribute('data-copiar'));
+  });
+
   /* ---------- archivos: las mismas carpetas que en el Drive ---------- */
   function filaArchivo(x) {
     var f = x.f, info = [x.titulo !== f.nombre.replace(/\.[a-z0-9]{2,5}$/i, '').trim() ? f.nombre : O.fechaCorta(x.t), peso(x.clase === 'texto' || x.clase === 'planilla' ? 0 : f.tam)].filter(Boolean).join(' · ');
-    if (f.oir) return '<button type="button" class="pc__fila" data-oir="' + esc(f.oir) + '">' + ico(x.clase) + '<span class="pc__t"><b>' + esc(x.titulo) + '</b><small>' + esc(info) + '</small></span>' + (esNuevo(f) ? '<span class="pc__nuevo">Nuevo</span>' : '') + '</button>';
+    if (f.oir) return '<div class="ar__fila"><button type="button" class="pc__fila" data-oir="' + esc(f.oir) + '">' + ico(x.clase) + '<span class="pc__t"><b>' + esc(x.titulo) + '</b><small>' + esc(info) + '</small></span>' + (esNuevo(f) ? '<span class="pc__nuevo">Nuevo</span>' : '') + '</button><button type="button" class="ar__bajar" data-bajar="' + esc(f.oir) + '" aria-label="Bajar ' + esc(f.nombre) + '" title="Bajar">' + BAJAR + '</button></div>';
     return '<a class="pc__fila" href="' + esc(f.link) + '" target="_blank" rel="noopener">' + ico(x.clase) + '<span class="pc__t"><b>' + esc(x.titulo) + '</b><small>' + esc(info) + '</small></span>' + (esNuevo(f) ? '<span class="pc__nuevo">Nuevo</span>' : '') + '</a>';
   }
   function grupo(titulo, items, clase) { return items.length ? '<div class="ar__g ' + (clase || '') + '"><h3>' + titulo + '</h3>' + items.map(filaArchivo).join('') + '</div>' : ''; }
@@ -150,11 +189,13 @@
   }
   // escuchar: se toca un archivo y suena abajo, sin salir de acá
   $('vAdentro').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-oir]'); if (!b || !datos) return;
-    var f = datos.archivos.filter(function (x) { return x.oir === b.getAttribute('data-oir'); })[0]; if (!f) return;
+    var bajar = e.target.closest('[data-bajar]'), b = bajar || e.target.closest('[data-oir]'); if (!b || !datos) return;
+    var id = b.getAttribute(bajar ? 'data-bajar' : 'data-oir'), f = datos.archivos.filter(function (x) { return x.oir === id; })[0]; if (!f) return;
+    if (bajar) return window.PortalBajar(f, urlDe(f), bajar, NATIVE, BAJAR);
     var x = O.leer(f), tema = x.tema ? temaDe(f, x) : '';
-    window.PortalEscuchar.tocar({ id: f.oir, url: API.replace(/portal\/$/, 'portal-audio') + '?p=' + encodeURIComponent(f.oir), titulo: tema || x.titulo, info: tema ? x.titulo : f.carpeta, link: f.link, video: x.clase === 'video' });
+    window.PortalEscuchar.tocar({ id: f.oir, url: urlDe(f), titulo: tema || x.titulo, info: tema ? x.titulo : f.carpeta, link: f.link, video: x.clase === 'video' });
   });
+  function urlDe(f) { return API.replace(/portal\/$/, 'portal-audio') + '?p=' + encodeURIComponent(f.oir); }
   function temaDe(f, x) {
     var c = datos.carpetas.filter(function (y) { return y.id === f.en; })[0], n = c && O.norm(c.nombre);
     return c && x.tema.indexOf(n) >= 0 ? c.nombre : x.tema;
@@ -172,6 +213,9 @@
   /* Solo para el admin: lo que está en las carpetas y no en la planilla. */
   function avisosDatos(d) {
     var a = [];
+    if (d.cuenta && d.cuenta.sinValor) a.push('En la pestaña $ hay sesiones con horas y sin valor: no suman en la cuenta.');
+    if (!d.cuenta && d.progreso) a.push('Su pestaña $ no tiene sesiones cargadas: no ve «Mi cuenta».');
+    if (d.cuenta && !d.cuenta.alias) a.push('Falta cargar tu alias en los ajustes de la pestaña Portal: el cliente no ve a dónde transferir.');
     if (!d.progreso) { if (!d.sinCarpeta) a.push('No encontré una planilla PRODU con pestaña DASHBOARD suelta en su carpeta: el avance no se muestra.'); return a; }
     d.carpetas.forEach(function (c) {
       if (c.dentro || d.progreso.some(function (t) { return O.carpetaDeTema(t.nombre, [c]); })) return;
@@ -189,6 +233,7 @@
     var v = vistos();
     limite = Math.max(v[d.cliente] || 0, Date.now() - 7 * 864e5);
     $('temas').innerHTML = pintarTemas(d);
+    pintarCuenta(d);
     $('archivos').innerHTML = pintarArchivos(d);
     var nuevos = d.archivos.filter(esNuevo).length;
     $('holaSub').textContent = nuevos ? (nuevos === 1 ? 'Tenés un archivo nuevo.' : 'Tenés ' + nuevos + ' archivos nuevos.') : 'Acá ves en qué está cada tema y todo lo que te mandamos.';
@@ -220,6 +265,7 @@
     function avisos() {
       var c = quien.clientes.filter(function (x) { return x.nombre === sel.value; })[0]; if (!c) return;
       var a = [];
+      if (!quien.abierto) a.push('El portal está cerrado para los clientes: por ahora solo entrás vos. Se abre en los ajustes de la pestaña Portal.');
       if (!c.mails) a.push('Falta su mail de Google en la pestaña Portal: así no puede entrar.');
       if (!c.carpeta) a.push('Falta el link de su carpeta de Drive: no va a ver archivos.');
       if (!c.acceso) a.push('Tiene el acceso en «No»: todavía no puede entrar.');
@@ -243,7 +289,7 @@
   }
   function arrancar() {
     api('estado', { sinSesion: true }).then(function (e) {
-      if (!e.listo) { estado('El portal de clientes todavía no está abierto.'); return; }
+      if (!(e.listo || e.configurado)) { estado('El portal de clientes todavía no está abierto.'); return; }
       var c = codigoEnUrl();
       var paso = c ? api('canje', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ c: c }), sinSesion: true }).then(function (r) {
         if (r.sesion) guardar(K, r.sesion); else return r.error;

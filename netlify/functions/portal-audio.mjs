@@ -6,10 +6,13 @@ import { pedazoDe } from './portal/google.mjs';
 import { leerPermiso } from './portal/permiso.mjs';
 
 const PEDAZO = 3 * 1024 * 1024;
+// la app de Android pide desde https://localhost (para bajar archivos lee los pedazos con fetch)
+const cors = (req) => (req.headers.get('origin') === 'https://localhost' ? { 'Access-Control-Allow-Origin': 'https://localhost', 'Access-Control-Allow-Headers': 'Range', 'Access-Control-Expose-Headers': 'Content-Range', 'Access-Control-Max-Age': '86400' } : {});
 const nada = (status, extra) => new Response(null, { status, headers: { 'Cache-Control': 'no-store', ...extra } });
 
 export function crear(E = entorno()) {
   return async (req) => {
+    if (req.method === 'OPTIONS') return nada(204, cors(req));
     if (req.method !== 'GET') return nada(405);
     if (!E.listo) return nada(503);
     const id = leerPermiso(E.secreto, new URL(req.url).searchParams.get('p'));
@@ -28,7 +31,7 @@ export function crear(E = entorno()) {
         status: 206,
         headers: {
           'Content-Type': r.tipo, 'Content-Range': r.rango, 'Content-Length': String(r.datos.byteLength), 'Accept-Ranges': 'bytes',
-          'Cache-Control': 'private, max-age=43200', 'X-Content-Type-Options': 'nosniff', 'Cross-Origin-Resource-Policy': 'cross-origin'
+          'Cache-Control': 'private, max-age=43200', 'X-Content-Type-Options': 'nosniff', 'Cross-Origin-Resource-Policy': 'cross-origin', Vary: 'Origin', ...cors(req)
         }
       });
     } catch { return nada(502); }

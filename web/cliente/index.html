@@ -77,6 +77,32 @@
   .pr__sub{ margin:10px 0 0; font-size:13px; font-weight:600; color:var(--soft); }
   .pr__luego{ margin:6px 0 0; font-size:14px; line-height:1.6; }
 
+  /* mi cuenta */
+  #cajaCuenta{ scroll-margin-top:76px; }
+  .ct{ display:grid; gap:12px; }
+  .ct__num strong{ display:block; font:400 44px/1 var(--display); }
+  .ct__num strong[data-ok]{ color:var(--green); }
+  .ct__num p{ margin:4px 0 0; font-size:14.5px; line-height:1.45; color:var(--soft); }
+  .ct__pago{ background:var(--ink-3); border-radius:11px; padding:12px; display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+  .ct__pago > span{ flex:1 1 160px; min-width:0; font-size:12.5px; color:var(--soft); }
+  .ct__pago > span b{ display:block; font-size:16px; color:var(--paper); overflow-wrap:anywhere; }
+  .ct__fila{ display:flex; gap:12px; align-items:baseline; padding:9px 0; border-top:1px solid var(--line); font-size:14px; }
+  .ct__fila:first-child{ border-top:0; }
+  .ct__fila > span{ flex:1; min-width:0; overflow-wrap:anywhere; }
+  .ct__fila small{ display:block; font-size:12px; color:var(--soft); margin-top:2px; }
+  .ct__fila b{ flex:none; font-weight:600; font-variant-numeric:tabular-nums; }
+  .ct__aviso{ display:inline-flex; align-items:center; min-height:40px; margin-top:10px; padding:6px 14px; border-radius:99px; background:rgba(217,120,122,.18); color:#EBA3A4; font-size:13.5px; font-weight:600; text-decoration:none; }
+  .ct__aviso[hidden]{ display:none; }
+
+  /* bajar */
+  .ar__fila{ display:flex; align-items:center; gap:4px; border-top:1px solid var(--line); }
+  .ar__fila:first-of-type, .ar__g h3 + .ar__fila{ border-top:0; }
+  .ar__fila .pc__fila{ flex:1; min-width:0; border:0; }
+  .ar__bajar{ flex:none; min-width:44px; height:44px; padding:0; border:0; border-radius:10px; background:none; color:var(--soft); display:grid; place-items:center; cursor:pointer; font:600 12px var(--body); font-variant-numeric:tabular-nums; }
+  .ar__bajar svg{ width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .ar__bajar:disabled{ cursor:default; color:var(--paper); }
+  .ar__ult .ar__fila{ background:var(--ink-3); border-radius:11px; padding-right:4px; }
+
   /* escuchar acá mismo */
   button.pc__fila{ width:100%; background:none; border:0; border-top:1px solid var(--line); font:inherit; text-align:left; cursor:pointer; }
   .pc__fila[data-suena] .pc__ico{ background:var(--paper); color:#1F2426; }
@@ -154,8 +180,10 @@
     <div>
       <h1 id="hola">Hola</h1>
       <p class="pc__sub" id="holaSub"></p>
+      <a class="ct__aviso" id="ctAviso" href="#cajaCuenta" hidden></a>
     </div>
     <div class="pc__caja"><h2>Cómo vienen tus temas</h2><div id="temas"></div></div>
+    <div class="pc__caja" id="cajaCuenta" hidden><h2>Mi cuenta</h2><div id="cuenta"></div></div>
     <div class="pc__caja"><h2>Mis archivos</h2><div class="ar" id="archivos"></div></div>
   </section>
 
@@ -177,6 +205,7 @@
   <div class="rp__linea"><span id="rpVa">0:00</span><input type="range" id="rpPos" min="0" max="1000" value="0" step="1" aria-label="Posición"><span id="rpDura">0:00</span></div>
 </section>
 <script src="orden.js"></script>
+<script src="bajar.js"></script>
 <script src="escuchar.js"></script>
 <script src="portal.js"></script>
 </body>

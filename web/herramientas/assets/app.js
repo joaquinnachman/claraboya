@@ -678,12 +678,13 @@
     var base = (location.origin === 'https://claraboyaestudio.netlify.app' ? '' : 'https://claraboyaestudio.netlify.app') + '/api/portal/';
     var sesion = null; try { sesion = localStorage.getItem('cbdev.portal'); } catch (e) { /* nada */ }
     fetch(base + 'estado', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (e) {
-      if (!e || !e.listo) return;
+      if (!e || !(e.listo || (e.configurado && sesion))) return;   // cerrado: solo lo ve quien ya entró (admin)
       box.hidden = false;
       if (!sesion) return;
       box.querySelector('[data-cb-portal-t]').textContent = 'Tus temas en Claraboya';
       return fetch(base + 'datos', { headers: { Authorization: 'Bearer ' + sesion }, cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
         if (!d || !d.archivos) return;
+        if (d.cuenta && d.cuenta.estado === 'pagar') { box.querySelector('[data-cb-portal-txt]').textContent = 'Hasta el ' + d.cuenta.hasta + ' se paga el mes: mirá tu cuenta.'; return; }
         var vistos = {}; try { vistos = JSON.parse(localStorage.getItem('cbdev.portal.visto') || '{}') || {}; } catch (e) { /* nada */ }
         var desde = Math.max(vistos[d.cliente] || 0, Date.now() - 7 * 864e5);
         var n = d.archivos.filter(function (f) { return (Date.parse(f.fecha) || 0) > desde; }).length;

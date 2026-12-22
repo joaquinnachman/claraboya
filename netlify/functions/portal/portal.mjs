@@ -7,9 +7,10 @@
 
    Datos: pestaña «Portal» de la planilla de la Oficina (Cliente | Mail de Google | Carpeta de Drive | Acceso),
    pestaña «Trabajos» (Trabajo | Cliente | Etapa …) y la carpeta de Drive de cada cliente.
-   El avance de cada tema sale de la pestaña DASHBOARD de la planilla PRODU que está suelta en la carpeta del cliente
-   (la pestaña «$» no se lee nunca).
-   Al cliente solo le llegan el nombre del trabajo, la etapa, el avance y sus archivos: nunca notas, precios ni próximos pasos internos.
+   De la planilla PRODU que está suelta en la carpeta del cliente salen el avance de cada tema (pestaña DASHBOARD)
+   y su estado de cuenta (pestaña «$»).
+   Mientras el ajuste «Portal abierto a clientes» esté en No, solo entran los admins.
+   Al cliente le llega solo lo suyo: nombre del trabajo, etapa, avance, archivos y su cuenta. Nunca notas ni próximos pasos internos.
 
    Variables de entorno (Netlify → Site configuration → Environment variables), ninguna va al repo:
    PORTAL_GOOGLE_CLIENT_ID, PORTAL_SA (JSON de la cuenta de servicio, en base64), PORTAL_SECRET (32+ caracteres al azar),
@@ -18,6 +19,7 @@ import crypto from 'node:crypto';
 import { getStore } from '@netlify/blobs';
 import { verificarGoogle, leerHoja, archivosDe } from './google.mjs';
 import { armarProgreso } from './progreso.mjs';
+import { armarCuenta, leerAjustes } from './cuenta.mjs';
 import { darPermiso, seEscucha } from './permiso.mjs';
 
 const WEB = 'https://claraboyaestudio.netlify.app';
@@ -78,23 +80,26 @@ export function armarClientes(filasPortal, filasTrabajos) {
 }
 async function clientes(E) {
   if (cache.datos && cache.hasta > Date.now()) return cache.datos;
-  const [p, t] = await Promise.all([leerHoja(E.sa, E.hoja, 'Portal!A1:D300'), leerHoja(E.sa, E.hoja, 'Trabajos!A1:C500')]);
-  cache = { hasta: Date.now() + 60000, datos: armarClientes(p, t) };
+  const [p, t, a] = await Promise.all([leerHoja(E.sa, E.hoja, 'Portal!A1:D300'), leerHoja(E.sa, E.hoja, 'Trabajos!A1:C500'), leerHoja(E.sa, E.hoja, 'Portal!G1:H30')]);
+  const datos = armarClientes(p, t);
+  datos.ajustes = leerAjustes(a);
+  cache = { hasta: Date.now() + 60000, datos };
   return cache.datos;
 }
 const deMail = (lista, email) => lista.find((c) => c.acceso && c.mails.includes(email));
 
-// La planilla de avance es una de las sueltas en la carpeta: primero las que se llaman PRODU o PROJECT.
-async function leerProgreso(E, sueltos) {
+// La planilla del cliente es una de las sueltas en la carpeta: primero las que se llaman PRODU o PROJECT.
+async function leerPlanilla(E, sueltos, ajustes) {
   const es = (f) => /produ|project|proyecto/i.test(f.name) ? 0 : 1;
   const hojas = sueltos.filter((f) => f.mimeType === 'application/vnd.google-apps.spreadsheet').sort((a, b) => es(a) - es(b)).slice(0, 3);
   for (const h of hojas) {
     try {
-      const p = armarProgreso(await leerHoja(E.sa, h.id, 'DASHBOARD!A1:AZ80'));
-      if (p.length) return p;
+      const [tablero, plata] = await Promise.all([leerHoja(E.sa, h.id, 'DASHBOARD!A1:AZ80'), leerHoja(E.sa, h.id, "'$'!A1:K400", true).catch(() => [])]);
+      const progreso = armarProgreso(tablero), cuenta = armarCuenta(plata, ajustes);
+      if (progreso.length || cuenta) return { progreso: progreso.length ? progreso : null, cuenta };
     } catch { /* esa planilla no tiene DASHBOARD: se prueba la siguiente */ }
   }
-  return null;
+  return { progreso: null, cuenta: null };
 }
 
 /* ---------- respuestas ---------- */
@@ -113,7 +118,11 @@ export function crear(store, E = entorno()) {
     const ruta = new URL(req.url).pathname.replace(/^\/api\/portal\/?/, '');
     try {
       if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
-      if (ruta === 'estado') return json(req, { listo: E.listo, clientId: E.listo ? E.clientId : null });
+      if (ruta === 'estado') {
+        // listo = abierto para los clientes: es lo que miran los carteles «Soy cliente»
+        const abierto = E.listo && await clientes(E).then((l) => l.ajustes.abierto, () => false);
+        return json(req, { listo: abierto, configurado: E.listo, clientId: E.listo ? E.clientId : null });
+      }
       if (!E.listo) return json(req, { error: 'El portal todavía no está listo.' }, 503);
 
       // vuelta del botón de Google (lo manda Google con un POST de formulario)
@@ -125,6 +134,7 @@ export function crear(store, E = entorno()) {
         if (!quien) return pagina('No se pudo entrar', '<p>No se pudo entrar con Google. Probá de nuevo.</p>', 400);
         const lista = await clientes(E);
         const admin = E.admins.has(quien.email);
+        if (!admin && !lista.ajustes.abierto) return pagina('Muy pronto', '<p><b>El portal de clientes todavía no está abierto.</b></p><p>Te avisamos cuando puedas entrar.</p>', 403);
         if (!admin && !deMail(lista, quien.email)) {
           return pagina('Todavía no tenés acceso', `<p><b>Todavía no tenés acceso al portal</b> con ${quien.email.replace(/[<>&"]/g, '')}.</p><p>Si sos cliente de Claraboya, escribinos y te lo habilitamos.</p><a href="https://wa.me/5491168499750?text=${encodeURIComponent('Hola! Quiero entrar al portal de clientes de Claraboya con mi mail ' + quien.email)}">Escribinos por WhatsApp</a>`, 403);
         }
@@ -156,11 +166,12 @@ export function crear(store, E = entorno()) {
       const lista = await clientes(E);
       const admin = E.admins.has(s.e);
       const propio = deMail(lista, s.e);
+      if (!admin && !lista.ajustes.abierto) return json(req, { error: 'El portal todavía no está abierto. Te avisamos cuando puedas entrar.' }, 403);
       if (!admin && !propio) return json(req, { error: 'Tu acceso al portal está pausado. Escribinos.' }, 403);
 
       if (ruta === 'yo') {
         return json(req, {
-          email: s.e, nombre: s.n, admin, cliente: propio ? propio.nombre : null,
+          email: s.e, nombre: s.n, admin, abierto: admin ? lista.ajustes.abierto : undefined, cliente: propio ? propio.nombre : null,
           clientes: admin ? lista.map((c) => ({ nombre: c.nombre, acceso: c.acceso, mails: c.mails.length, carpeta: !!c.carpeta, temas: c.temas.length })) : undefined
         });
       }
@@ -169,7 +180,7 @@ export function crear(store, E = entorno()) {
         let c = propio;
         if (admin && como) c = lista.find((x) => x.nombre === como);
         if (!c) return json(req, { error: 'Ese cliente no está en la pestaña Portal.' }, 404);
-        let archivos = [], carpetas = [], progreso = null;
+        let archivos = [], carpetas = [], planilla = { progreso: null, cuenta: null };
         if (c.carpeta) {
           const d = await archivosDe(E.sa, c.carpeta);
           carpetas = d.carpetas;
@@ -177,9 +188,9 @@ export function crear(store, E = entorno()) {
             nombre: f.name, carpeta: f.carpeta, en: f.ruta[f.ruta.length - 1] || '', tipo: f.mimeType, fecha: f.modifiedTime, tam: f.size ? Number(f.size) : null, link: f.webViewLink,
             oir: seEscucha(f) ? darPermiso(E.secreto, f.id) : undefined
           }));
-          progreso = await leerProgreso(E, d.archivos.filter((f) => !f.ruta.length));
+          planilla = await leerPlanilla(E, d.archivos.filter((f) => !f.ruta.length), lista.ajustes);
         }
-        return json(req, { cliente: c.nombre, temas: c.temas, progreso, carpetas, archivos, sinCarpeta: !c.carpeta, comoAdmin: admin && !!como });
+        return json(req, { cliente: c.nombre, temas: c.temas, ...planilla, carpetas, archivos, sinCarpeta: !c.carpeta, comoAdmin: admin && !!como });
       }
       return json(req, { error: 'No existe.' }, 404);
     } catch {
