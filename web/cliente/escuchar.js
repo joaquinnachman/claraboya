@@ -1,9 +1,9 @@
-/* La barra para escuchar adentro del portal. Un solo archivo a la vez: <audio> para los temas (sigue con la pantalla
-   apagada) y <video> para los videos. window.PortalEscuchar = { tocar({ id, url, titulo, info, link, video }), cerrar() } */
+/* La barra para escuchar adentro del portal (las notas y la aprobación van en notas.js). Un solo archivo a la vez: <audio> para los temas (sigue con la pantalla
+   apagada) y <video> para los videos. window.PortalEscuchar = { tocar({ id, url, titulo, info, link, video }), cerrar(), tiempo(), duracion(), ir(s) } */
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var audio = new Audio(), video = $('rpVideo'), medio = null, actual = null, arrastra = false;
+  var audio = new Audio(), video = $('rpVideo'), medio = null, actual = null, arrastra = false, durAntes = 0;
   audio.preload = 'auto';
   var PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', PAUSA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
   function reloj(s) { if (!isFinite(s) || s < 0) s = 0; s = Math.floor(s); var h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60; return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (x < 10 ? '0' : '') + x; }
@@ -22,6 +22,7 @@
     var d = medio.duration, p = arrastra && isFinite(d) ? $('rpPos').value / 1000 * d : medio.currentTime;
     $('rpVa').textContent = reloj(p); $('rpDura').textContent = reloj(d);
     if (!arrastra) $('rpPos').value = isFinite(d) && d ? Math.round(p / d * 1000) : 0;
+    if (d !== durAntes) { durAntes = d; if (window.PortalNotas) window.PortalNotas.marcas(); }
     $('rpPos').setAttribute('aria-valuetext', reloj(p) + ' de ' + reloj(d));
   }
   function carga(si) { if (si) $('rpPlay').setAttribute('data-carga', ''); else $('rpPlay').removeAttribute('data-carga'); }
@@ -75,5 +76,10 @@
   if ('mediaSession' in navigator) [['play', function () { if (medio && medio.paused) alternar(); }], ['pause', function () { if (medio) medio.pause(); }], ['seekbackward', function () { saltar(-10); }], ['seekforward', function () { saltar(10); }], ['seekto', function (d) { if (medio) medio.currentTime = d.seekTime; }]].forEach(function (a) {
     try { navigator.mediaSession.setActionHandler(a[0], a[1]); } catch (e) { /* no lo tiene */ }
   });
-  window.PortalEscuchar = { tocar: tocar, cerrar: cerrar };
+  window.PortalEscuchar = {
+    tocar: tocar, cerrar: cerrar,
+    tiempo: function () { return medio ? medio.currentTime || 0 : 0; },
+    duracion: function () { return medio && isFinite(medio.duration) ? medio.duration : 0; },
+    ir: function (s) { if (!medio) return; medio.currentTime = Math.max(0, s); if (medio.paused) arrancar(); posicion(); }
+  };
 })();

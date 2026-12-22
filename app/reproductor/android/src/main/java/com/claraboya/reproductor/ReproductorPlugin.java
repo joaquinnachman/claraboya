@@ -616,6 +616,29 @@ public class ReproductorPlugin extends Plugin {
     @PermissionCallback
     private void permisoAvisos(PluginCall call) { call.resolve(); }
 
+    /* ---------------- avisos del portal de clientes (AvisosJob) ---------------- */
+
+    @PluginMethod
+    public void avisosEstado(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("activo", AvisosJob.activo(getContext()));
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void avisosActivar(PluginCall call) {
+        String s = call.getString("sesion", "");
+        if (s == null || !s.matches("[A-Za-z0-9_-]{10,2000}\\.[A-Za-z0-9_-]{43}")) { call.reject("sesion"); return; }
+        AvisosJob.activar(getContext().getApplicationContext(), s);
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void avisosApagar(PluginCall call) {
+        AvisosJob.apagar(getContext().getApplicationContext());
+        call.resolve();
+    }
+
     /* ---------------- carpetas ---------------- */
 
     ArrayList<Uri> arboles() {

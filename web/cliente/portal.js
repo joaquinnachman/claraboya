@@ -67,6 +67,7 @@
   function cuantos(n, uno, varios) { return n + ' ' + (n === 1 ? uno : varios); }
 
   function vistos() { try { return JSON.parse(leer(KV) || '{}') || {}; } catch (e) { return {}; } }
+  var datos = null, vapid = null;   // lo que se está mostrando
   var limite = 0;   // lo que cambió después de esto es nuevo para el cliente
   function esNuevo(f) { return (Date.parse(f.fecha) || 0) > limite; }
 
@@ -146,10 +147,49 @@
     else window.prompt('Copiá el alias:', b.getAttribute('data-copiar'));
   });
 
+  /* ---------- pedir una sesión: los turnos libres de los próximos días, por WhatsApp ---------- */
+  function pintarSesion(d) {
+    var T = window.CBTurnos, hoy = T.hoy(), cierre = T.cierreDe(hoy), hola = 'Hola! Soy ' + d.cliente + '. ';
+    var link = function (msg) { return 'https://wa.me/5491168499750?text=' + encodeURIComponent(hola + msg); };
+    var boton = function (t, msg) { return '<div class="pr__acc" style="margin-top:12px"><a href="' + esc(link(msg)) + '" target="_blank" rel="noopener">' + t + '</a></div>'; };
+    var corta = function (f) { return Number(f.slice(8)) + '/' + Number(f.slice(5, 7)); };
+    var h = function (x) { return String(Number(x.slice(0, 2))); };
+    var base = cierre ? '<p>El estudio está cerrado hasta el ' + corta(cierre[1]) + '. Pedinos turno para la vuelta y te guardamos el lugar.</p>' : '<p>Escribinos y buscamos un turno.</p>';
+    $('sesion').innerHTML = base + boton(cierre ? 'Pedir turno para la vuelta' : 'Pedir una sesión', cierre ? 'Quiero agendar una sesión para la vuelta de las vacaciones.' : 'Quiero agendar una sesión.');
+    T.cargar().then(function (dias) {
+      if (datos !== d) return;
+      var l = dias.map(function (x) { return { f: x.fecha, t: T.turnos(x) }; }).filter(function (x) { return x.t.length; });
+      if (!l.length) return;
+      $('sesion').innerHTML = '<p style="margin-bottom:8px">Turnos libres. Tocá uno y te lo confirmamos por WhatsApp.</p>' + l.map(function (x) {
+        var nom = new Date(x.f + 'T12:00:00').toLocaleDateString('es-AR', { weekday: 'long' });
+        return '<div class="se__dia"><b>' + nom.charAt(0).toUpperCase() + nom.slice(1) + ' ' + corta(x.f) + '</b>' + x.t.map(function (t) {
+          return '<a class="se__t" target="_blank" rel="noopener" href="' + esc(link('Quiero reservar el ' + nom + ' ' + corta(x.f) + ' de ' + h(t[0]) + ' a ' + h(t[1]) + ' h.')) + '">' + h(t[0]) + ' a ' + h(t[1]) + ' h</a>';
+        }).join('') + '</div>';
+      }).join('') + boton('Otra fecha', 'Quiero agendar una sesión. ¿Qué días tienen?');
+    }).catch(function () { /* queda el botón de WhatsApp */ });
+  }
+
+  /* ---------- admin: lo que escribieron y aprobaron los clientes ---------- */
+  function novedades(sel) {
+    api('avisos').then(function (r) {
+      if (r.__status !== 200 || !r.avisos.length) return;
+      var K = 'cbdev.portal.novedades', visto = +leer(K) || 0, n = r.avisos.filter(function (a) { return a.t > visto; }).length;
+      $('novedades').hidden = false;
+      $('novTitulo').textContent = n ? (n === 1 ? '1 novedad de tus clientes' : n + ' novedades de tus clientes') : 'Últimas novedades de tus clientes';
+      $('novedades').open = !!n;
+      $('novLista').innerHTML = r.avisos.slice(0, 12).map(function (a) { return '<button type="button" class="no__n" data-cliente="' + esc(a.cliente) + '"><b>' + esc(a.titulo) + '</b> <small>' + esc(O.fechaCorta(a.t)) + '</small><br>' + esc(a.texto) + '</button>'; }).join('');
+      guardar(K, String(r.avisos[0].t));
+    }).catch(function () { /* nada */ });
+    $('novLista').onclick = function (e) {
+      var b = e.target.closest('[data-cliente]'); if (!b) return;
+      sel.value = b.getAttribute('data-cliente'); sel.onchange(); $('novedades').open = false;
+    };
+  }
+
   /* ---------- archivos: las mismas carpetas que en el Drive ---------- */
   function filaArchivo(x) {
     var f = x.f, info = [x.titulo !== f.nombre.replace(/\.[a-z0-9]{2,5}$/i, '').trim() ? f.nombre : O.fechaCorta(x.t), peso(x.clase === 'texto' || x.clase === 'planilla' ? 0 : f.tam)].filter(Boolean).join(' · ');
-    if (f.oir) return '<div class="ar__fila"><button type="button" class="pc__fila" data-oir="' + esc(f.oir) + '">' + ico(x.clase) + '<span class="pc__t"><b>' + esc(x.titulo) + '</b><small>' + esc(info) + '</small></span>' + (esNuevo(f) ? '<span class="pc__nuevo">Nuevo</span>' : '') + '</button><button type="button" class="ar__bajar" data-bajar="' + esc(f.oir) + '" aria-label="Bajar ' + esc(f.nombre) + '" title="Bajar">' + BAJAR + '</button></div>';
+    if (f.oir) return '<div class="ar__fila"><button type="button" class="pc__fila" data-oir="' + esc(f.oir) + '">' + ico(x.clase) + '<span class="pc__t"><b>' + esc(x.titulo) + '</b><small>' + esc(info) + '</small><span class="nt__chip" data-nf="' + esc(f.id) + '"></span></span>' + (esNuevo(f) ? '<span class="pc__nuevo">Nuevo</span>' : '') + '</button><button type="button" class="ar__bajar" data-bajar="' + esc(f.oir) + '" aria-label="Bajar ' + esc(f.nombre) + '" title="Bajar">' + BAJAR + '</button></div>';
     return '<a class="pc__fila" href="' + esc(f.link) + '" target="_blank" rel="noopener">' + ico(x.clase) + '<span class="pc__t"><b>' + esc(x.titulo) + '</b><small>' + esc(info) + '</small></span>' + (esNuevo(f) ? '<span class="pc__nuevo">Nuevo</span>' : '') + '</a>';
   }
   function grupo(titulo, items, clase) { return items.length ? '<div class="ar__g ' + (clase || '') + '"><h3>' + titulo + '</h3>' + items.map(filaArchivo).join('') + '</div>' : ''; }
@@ -194,6 +234,7 @@
     if (bajar) return window.PortalBajar(f, urlDe(f), bajar, NATIVE, BAJAR);
     var x = O.leer(f), tema = x.tema ? temaDe(f, x) : '';
     window.PortalEscuchar.tocar({ id: f.oir, url: urlDe(f), titulo: tema || x.titulo, info: tema ? x.titulo : f.carpeta, link: f.link, video: x.clase === 'video' });
+    window.PortalNotas.mostrar({ id: f.id, oir: f.oir, nombre: f.nombre, aprobable: x.grupo === 'versiones' });
   });
   function urlDe(f) { return API.replace(/portal\/$/, 'portal-audio') + '?p=' + encodeURIComponent(f.oir); }
   function temaDe(f, x) {
@@ -233,7 +274,8 @@
     var v = vistos();
     limite = Math.max(v[d.cliente] || 0, Date.now() - 7 * 864e5);
     $('temas').innerHTML = pintarTemas(d);
-    pintarCuenta(d);
+    pintarCuenta(d); pintarSesion(d);
+    window.PortalNotas.cargar(d.comoAdmin ? d.cliente : null);
     $('archivos').innerHTML = pintarArchivos(d);
     var nuevos = d.archivos.filter(esNuevo).length;
     $('holaSub').textContent = nuevos ? (nuevos === 1 ? 'Tenés un archivo nuevo.' : 'Tenés ' + nuevos + ' archivos nuevos.') : 'Acá ves en qué está cada tema y todo lo que te mandamos.';
@@ -242,7 +284,7 @@
     if (!d.comoAdmin) { v[d.cliente] = Date.now(); guardar(KV, JSON.stringify(v)); }
   }
 
-  var pedido = 0, datos = null;
+  var pedido = 0;
   function cargarDatos(quien, como) {
     var turno = ++pedido;
     window.PortalEscuchar.cerrar();
@@ -256,6 +298,8 @@
 
   function adentro(quien) {
     $('vEntrar').hidden = true; $('vAdentro').hidden = false; $('salir').hidden = false;
+    window.PortalNotas.iniciar({ api: api, esc: esc, admin: quien.admin });
+    window.PortalAvisos.iniciar({ api: api, sesion: function () { return leer(K); }, vapid: vapid, nativo: NATIVE });
     if (!quien.admin) return cargarDatos(quien);
     var sel = $('como');
     $('admin').hidden = false;
@@ -265,7 +309,7 @@
     function avisos() {
       var c = quien.clientes.filter(function (x) { return x.nombre === sel.value; })[0]; if (!c) return;
       var a = [];
-      if (!quien.abierto) a.push('El portal está cerrado para los clientes: por ahora solo entrás vos. Se abre en los ajustes de la pestaña Portal.');
+      if (!quien.abierto) a.push('El portal está cerrado para los clientes: por ahora solo entrás vos. Se abre en los ajustes de la pestaña Portal. Si dejás notas de prueba, borralas antes de abrirlo.');
       if (!c.mails) a.push('Falta su mail de Google en la pestaña Portal: así no puede entrar.');
       if (!c.carpeta) a.push('Falta el link de su carpeta de Drive: no va a ver archivos.');
       if (!c.acceso) a.push('Tiene el acceso en «No»: todavía no puede entrar.');
@@ -273,11 +317,11 @@
       $('avisos').innerHTML = a.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
     }
     sel.onchange = function () { guardar('cbdev.portal.como', sel.value); avisos(); cargarDatos(quien, sel.value); };
-    avisos();
+    avisos(); novedades(sel);
     if (sel.value) cargarDatos(quien, sel.value); else estado('Todavía no hay clientes en la pestaña Portal.');
   }
 
-  function salir() { window.PortalEscuchar.cerrar(); guardar(K, null); location.replace(location.pathname); }
+  function salir() { window.PortalEscuchar.cerrar(); $('salir').disabled = true; window.PortalAvisos.salir().then(function () { guardar(K, null); location.replace(location.pathname); }); }
   $('salir').addEventListener('click', salir);
 
   /* ---------- arranque ---------- */
@@ -290,6 +334,7 @@
   function arrancar() {
     api('estado', { sinSesion: true }).then(function (e) {
       if (!(e.listo || e.configurado)) { estado('El portal de clientes todavía no está abierto.'); return; }
+      vapid = e.vapid;
       var c = codigoEnUrl();
       var paso = c ? api('canje', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ c: c }), sinSesion: true }).then(function (r) {
         if (r.sesion) guardar(K, r.sesion); else return r.error;

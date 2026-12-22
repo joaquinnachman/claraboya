@@ -8,11 +8,11 @@
    ocupado.json: { "desde": "2026-11-22", "ocupado": [["2026-11-23T17:00", "2026-11-23T23:00"], ["2026-11-28", "2026-11-29"]] }
    (hora de Argentina, sin zona; un día entero va como fecha sola y el final no se cuenta, como en Google Calendar)
 
-   Reglas: se miran 7 días desde `desde`, sin domingos, de 10 a 22 h, y los huecos de 2 h o menos cuentan como ocupados. */
+   Reglas: se miran 7 días desde `desde`, sin domingos, de 9 a 21 h (los turnos son de 9 a 12, 12 a 15, 15 a 18 y 18 a 21), y los huecos de 2 h o menos cuentan como ocupados. */
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-export const DIAS = 7, ABRE = 10 * 60, CIERRA = 22 * 60, HUECO_MIN = 120;
+export const DIAS = 7, ABRE = 9 * 60, CIERRA = 21 * 60, HUECO_MIN = 120;
 
 const FECHA = /^\d{4}-\d{2}-\d{2}$/, MOMENTO = /^(\d{4}-\d{2}-\d{2})(?:T(\d{2}):(\d{2}))?$/;
 const hhmm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');

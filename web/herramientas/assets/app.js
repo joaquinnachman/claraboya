@@ -264,6 +264,12 @@
     // vuelta del portal de clientes: Google se abre en el navegador y vuelve con claraboya://cliente?c=…
     var deVuelta = function (url) {
       if (!/^claraboya:\/\/cliente/.test(url || '')) return;
+      if (/[?&]aviso=(\w+)/.test(url)) {   // tocaron una notificación del portal
+        var av = RegExp.$1;
+        try { if (sessionStorage.getItem('cbPortalAviso') === av) return; sessionStorage.setItem('cbPortalAviso', av); } catch (e) { return; }
+        if (tool !== 'cliente') go('/cliente/', 'forward'); else location.reload();
+        return;
+      }
       var m = /[?&]c=([\w-]{32})/.exec(url);
       try {
         if (!m || sessionStorage.getItem('cbPortalUltimo') === m[1]) return;   // la app se abrió con ese link: se usa una sola vez
@@ -633,6 +639,14 @@
         .filter(function (r) { return r[1] - r[0] > 120; })
         .map(function (r) { return [('0' + Math.floor(r[0] / 60)).slice(-2) + ':' + ('0' + r[0] % 60).slice(-2), ('0' + Math.floor(r[1] / 60)).slice(-2) + ':' + ('0' + r[1] % 60).slice(-2)]; }) };
     });
+    var T = window.CBTurnos, cierre = T && T.cierreDe(ahora.fecha);
+    if (T) dias = dias.filter(function (x) { return !T.cerrado(x.fecha); });
+    if (cierre) {   // vacaciones: nada de turnos que no existen
+      var hasta = Number(cierre[1].slice(8)) + '/' + Number(cierre[1].slice(5, 7));
+      if (act) act.textContent = '';
+      if (!dias.length) lista.innerHTML = '<a class="list__row" data-cb-reservar href="https://wa.me/' + WA_ESTUDIO + '?text=' + encodeURIComponent('Hola! Vi en la app que están de vacaciones. Quiero reservar una sesión para la vuelta.') + '"><span class="list__text"><b>Estamos de vacaciones hasta el ' + hasta + '</b><small>Escribinos y te guardamos un lugar para la vuelta.</small></span><span class="dispo__wa"><svg aria-hidden="true"><use href="#i-whatsapp"/></svg></span></a>';
+      if (!dias.length) { var nt = box.querySelector('[data-cb-dispo-nota]'); if (nt) nt.textContent = ''; box.hidden = false; return; }
+    }
     if (!dias.length) { box.hidden = true; return; }
     var viejo = diasEntre(d.generado.slice(0, 10), ahora.fecha);
     if (act) act.textContent = (viejo <= 0 ? 'Actualizado hoy a las ' : viejo === 1 ? 'Actualizado ayer a las ' : 'Actualizado el ' + d.generado.slice(8, 10) + '/' + d.generado.slice(5, 7) + ' a las ') + hTexto(d.generado.slice(11, 16)) + (viejo >= 2 ? ' · puede haber cambiado' : '');

@@ -95,6 +95,24 @@ function cacheFirst(request) {
   });
 }
 
+/* ---------- notificaciones del portal de clientes ---------- */
+self.addEventListener('push', function (event) {
+  var d = {};
+  try { d = event.data.json(); } catch (e) { d = {}; }
+  event.waitUntil(self.registration.showNotification(String(d.titulo || 'Claraboya').slice(0, 120), {
+    body: String(d.texto || '').slice(0, 240), tag: String(d.tag || 'claraboya'), icon: '/img/app-192.png', badge: '/img/app-192.png', lang: 'es-AR', data: { url: d.url === '/cliente/' ? d.url : '/' }
+  }));
+});
+self.addEventListener('notificationclick', function (event) {
+  event.notification.close();
+  var url = new URL((event.notification.data || {}).url || '/', self.location.origin).href;
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (l) {
+    var c = l.filter(function (x) { return x.url.indexOf(url) === 0; })[0];
+    if (c) { c.postMessage({ tipo: 'portal-novedad' }); return c.focus(); }
+    return self.clients.openWindow(url);
+  }));
+});
+
 self.addEventListener('fetch', function (event) {
   var request = event.request;
   if (request.method !== 'GET') return;

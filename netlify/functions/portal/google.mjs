@@ -59,7 +59,7 @@ export async function leerHoja(sa, hoja, rango, crudo) {
   return j.values || [];
 }
 
-const CAMPOS = 'files(id,name,mimeType,modifiedTime,size,webViewLink)';
+const CAMPOS = 'files(id,name,mimeType,createdTime,modifiedTime,size,webViewLink,lastModifyingUser(emailAddress))';
 async function hijos(sa, carpeta) {
   const q = `'${carpeta}' in parents and trashed = false`;
   const j = await pedir(sa, 'https://www.googleapis.com/drive/v3/files?pageSize=200&orderBy=modifiedTime desc&fields=' + encodeURIComponent(CAMPOS) + '&q=' + encodeURIComponent(q));

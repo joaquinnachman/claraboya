@@ -111,7 +111,7 @@
   .rp{ position:fixed; z-index:390; left:50%; transform:translateX(-50%); bottom:calc(12px + env(safe-area-inset-bottom,0px)); width:min(100% - 20px,760px); background:#101415; border:1px solid rgba(242,242,242,.16); border-radius:16px; box-shadow:0 12px 34px rgba(0,0,0,.5); padding:10px 12px; display:grid; grid-template-columns:minmax(0,1fr); gap:6px; }
   .rp[hidden]{ display:none; }
   html[data-app] .rp{ bottom:calc(var(--tab-bar) + var(--safe-b) + 10px); }
-  html.pc-suena .pc{ padding-bottom:150px; }
+  html.pc-suena .pc{ padding-bottom:230px; }
   .rp__fila{ display:flex; align-items:center; gap:6px; }
   .rp__que{ flex:1; min-width:0; padding:0 6px; }
   .rp__que b, .rp__que small{ display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -128,6 +128,44 @@
   .rp input{ flex:1; min-width:0; height:28px; margin:0; accent-color:var(--rosa); cursor:pointer; }
   .rp video{ width:100%; max-height:46vh; border-radius:10px; background:#000; }
   .rp button:focus-visible, .rp input:focus-visible{ outline:2px solid var(--paper); outline-offset:2px; }
+
+  /* notas y aprobación */
+  .rp__pista{ position:relative; flex:1; min-width:0 !important; display:flex; }
+  .rp__pista #rpMarcas{ position:absolute; left:8px; right:8px; top:50%; height:0; min-width:0; pointer-events:none; }
+  .rp__pista i{ position:absolute; top:-11px; width:5px; height:5px; margin-left:-2.5px; border-radius:50%; background:var(--paper); }
+  .rp__pista i[data-h]{ opacity:.35; }
+  .nt__acc{ display:flex; flex-wrap:wrap; gap:7px; }
+  .rp .nt__b{ width:auto; height:auto; min-height:38px; padding:0 13px; border-radius:99px; border:1px solid rgba(242,242,242,.2); font:600 12.5px var(--body); display:inline-flex; align-items:center; }
+  .rp .nt__b[hidden]{ display:none; }
+  .rp .nt__b--si{ background:var(--paper); color:#1F2426; }
+  .rp .nt__b--ok[aria-pressed="true"]{ border-color:transparent; background:rgba(124,196,176,.18); color:var(--green); }
+  .rp .nt__b:disabled{ opacity:.5; }
+  .nt__form{ display:grid; gap:8px; }
+  .nt__form[hidden], .nt__lista[hidden], .nt__aviso[hidden]{ display:none; }
+  .rp .nt__min{ display:flex; align-items:center; gap:8px; font-size:13px; color:var(--soft); min-height:32px; }
+  .rp .nt__min input{ flex:none; width:18px; height:18px; }
+  .nt__form textarea{ width:100%; box-sizing:border-box; resize:vertical; min-height:58px; border-radius:10px; border:1px solid rgba(242,242,242,.2); background:var(--ink-2); color:var(--paper); padding:10px; font:400 16px/1.4 var(--body); }
+  .nt__aviso{ margin:0; font-size:13px; color:#EBA3A4; }
+  .nt__lista{ max-height:min(34vh,300px); overflow:auto; overscroll-behavior:contain; border-top:1px solid var(--line); }
+  .nt__n{ display:flex; align-items:flex-start; gap:8px; padding:9px 0; border-bottom:1px solid var(--line); }
+  .rp .nt__t{ flex:none; width:auto; min-width:58px; height:auto; min-height:32px; padding:0 9px; border-radius:8px; background:rgba(217,120,122,.2); color:#EBA3A4; font:700 12.5px var(--body); font-variant-numeric:tabular-nums; display:inline-grid; place-items:center; }
+  .nt__x{ flex:1; min-width:0; font-size:14px; line-height:1.4; overflow-wrap:anywhere; padding-top:5px; }
+  .nt__x small{ display:block; font-size:11.5px; color:var(--soft); margin-top:2px; }
+  .nt__bs{ display:flex; gap:7px; margin-top:7px; } .nt__bs:empty{ display:none; }
+  .nt__n[data-hecho] .nt__x > span:first-child{ text-decoration:line-through; opacity:.6; }
+  .rp .nt__n .nt__b{ min-height:32px; padding:0 10px; font-size:11.5px; }
+  .nt__chip{ display:block; } .nt__chip:empty{ display:none; }
+  .nt__chip i{ display:inline-block; margin:5px 5px 0 0; padding:2px 8px; border-radius:99px; font:600 11px var(--body); background:rgba(217,120,122,.18); color:#EBA3A4; }
+  .nt__chip i.nt__ok{ background:rgba(124,196,176,.18); color:var(--green); }
+
+  /* pedir una sesión, avisos y novedades */
+  .se__dia{ display:flex; align-items:center; flex-wrap:wrap; gap:7px; padding:9px 0; border-top:1px solid var(--line); }
+  .se__dia:first-child{ border-top:0; }
+  .se__dia b{ flex:0 0 104px; font-size:14px; font-weight:600; }
+  .se__t{ min-height:40px; display:inline-flex; align-items:center; padding:0 12px; border-radius:99px; border:1px solid var(--line); color:var(--paper); font-size:13px; font-weight:600; text-decoration:none; font-variant-numeric:tabular-nums; }
+  .pc__caja p{ margin:0; font-size:14px; line-height:1.5; color:var(--soft); }
+  .no__n{ display:block; width:100%; text-align:left; background:none; border:0; border-top:1px solid rgba(242,242,242,.12); padding:9px 0; color:var(--paper); font:400 13.5px/1.4 var(--body); cursor:pointer; overflow-wrap:anywhere; }
+  .no__n b{ font-weight:600; } .no__n small{ color:var(--soft); }
 
   /* archivos, como en el Drive */
   .ar__carpeta{ border-top:1px solid var(--line); scroll-margin-top:76px; }
@@ -176,6 +214,7 @@
     <div class="pc__admin" id="admin" hidden>
       <label>Ver el portal como <select id="como"></select></label>
       <ul class="pc__avisos" id="avisos"></ul>
+      <details id="novedades" hidden><summary class="pr__cab"><b id="novTitulo">Novedades</b></summary><div id="novLista"></div></details>
     </div>
     <div>
       <h1 id="hola">Hola</h1>
@@ -184,7 +223,9 @@
     </div>
     <div class="pc__caja"><h2>Cómo vienen tus temas</h2><div id="temas"></div></div>
     <div class="pc__caja" id="cajaCuenta" hidden><h2>Mi cuenta</h2><div id="cuenta"></div></div>
+    <div class="pc__caja" id="cajaSesion"><h2>Pedir una sesión</h2><div id="sesion"></div></div>
     <div class="pc__caja"><h2>Mis archivos</h2><div class="ar" id="archivos"></div></div>
+    <div class="pc__caja" id="cajaAvisos" hidden><h2>Notificaciones</h2><p id="avTexto"></p><div class="pr__acc"><button type="button" id="avBoton" hidden>Activar</button><button type="button" id="avProbar" hidden>Probar</button></div></div>
   </section>
 
   <div class="pc__pie">
@@ -202,11 +243,26 @@
     <button type="button" id="rpMas" aria-label="Adelantar 10 segundos">+10</button>
     <button type="button" id="rpCerrar" aria-label="Cerrar el reproductor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4L12 13.4 6.4 19 5 17.6 10.6 12 5 6.4z"/></svg></button>
   </div>
-  <div class="rp__linea"><span id="rpVa">0:00</span><input type="range" id="rpPos" min="0" max="1000" value="0" step="1" aria-label="Posición"><span id="rpDura">0:00</span></div>
+  <div class="rp__linea"><span id="rpVa">0:00</span><span class="rp__pista"><input type="range" id="rpPos" min="0" max="1000" value="0" step="1" aria-label="Posición"><span id="rpMarcas" aria-hidden="true"></span></span><span id="rpDura">0:00</span></div>
+  <div class="nt__acc">
+    <button type="button" class="nt__b" id="ntNueva">Dejar una nota acá</button>
+    <button type="button" class="nt__b" id="ntVer" hidden>Notas</button>
+    <button type="button" class="nt__b nt__b--ok" id="ntAprobar" hidden>Aprobar esta versión</button>
+  </div>
+  <form id="ntForm" class="nt__form" hidden>
+    <label class="nt__min"><input type="checkbox" id="ntConMin" checked> <span id="ntMin">En 0:00</span></label>
+    <textarea id="ntTexto" maxlength="600" rows="2" aria-label="Tu nota" placeholder="Por ejemplo: subir un poco la voz"></textarea>
+    <div class="nt__acc"><button type="submit" class="nt__b nt__b--si" id="ntEnviar">Mandar</button><button type="button" class="nt__b" id="ntCancelar">Cancelar</button></div>
+  </form>
+  <p class="nt__aviso" id="ntAviso" role="status" hidden></p>
+  <div class="nt__lista" id="ntLista" hidden></div>
 </section>
 <script src="orden.js"></script>
+<script src="../herramientas/assets/turnos.js"></script>
 <script src="bajar.js"></script>
 <script src="escuchar.js"></script>
+<script src="notas.js"></script>
+<script src="avisos.js"></script>
 <script src="portal.js"></script>
 </body>
 </html>

@@ -3,7 +3,10 @@
    - google    POST  vuelve del botón de Google (web); google-app hace lo mismo pero termina en la APK
    - canje     POST  cambia el código de un solo uso por la sesión
    - yo        GET   quién entró (y, si es admin, la lista de clientes para «ver como»)
-   - datos     GET   temas y archivos del cliente (admin: ?como=Nombre)
+   - datos     GET   temas, cuenta y archivos del cliente (admin: ?como=Nombre)
+   - charla    GET   notas y mezclas aprobadas de ese cliente
+   - nota, nota-cambio, aprobar   POST  escribir, borrar o marcar una nota; aprobar una versión
+   - avisos    GET   los últimos avisos (los lee la app de Android); suscribir, desuscribir, probar  POST  notificaciones
 
    Datos: pestaña «Portal» de la planilla de la Oficina (Cliente | Mail de Google | Carpeta de Drive | Acceso),
    pestaña «Trabajos» (Trabajo | Cliente | Etapa …) y la carpeta de Drive de cada cliente.
@@ -20,7 +23,9 @@ import { getStore } from '@netlify/blobs';
 import { verificarGoogle, leerHoja, archivosDe } from './google.mjs';
 import { armarProgreso } from './progreso.mjs';
 import { armarCuenta, leerAjustes } from './cuenta.mjs';
-import { darPermiso, seEscucha } from './permiso.mjs';
+import { darPermiso, leerPermiso, seEscucha } from './permiso.mjs';
+import { clavesVapid } from './push.mjs';
+import { leerCharla, sumarNota, cambiarNota, aprobar, leerAvisos, avisar, notificar, suscribir, desuscribir, reloj, titulo } from './charla.mjs';
 
 const WEB = 'https://claraboyaestudio.netlify.app';
 const ORIGENES = new Set([WEB, 'https://localhost']);
@@ -32,7 +37,7 @@ export function entorno() {
   try { sa = e.PORTAL_SA ? JSON.parse(Buffer.from(e.PORTAL_SA, 'base64').toString('utf8')) : null; } catch { sa = null; }
   const listo = !!(e.PORTAL_GOOGLE_CLIENT_ID && sa && sa.client_email && sa.private_key && (e.PORTAL_SECRET || '').length >= 32 && e.PORTAL_SHEET_ID);
   const admins = new Set((e.PORTAL_ADMINS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean));
-  return { listo, sa, admins, clientId: e.PORTAL_GOOGLE_CLIENT_ID, secreto: e.PORTAL_SECRET, hoja: e.PORTAL_SHEET_ID };
+  return { listo, sa, admins, clientId: e.PORTAL_GOOGLE_CLIENT_ID, secreto: e.PORTAL_SECRET, hoja: e.PORTAL_SHEET_ID, vapid: clavesVapid(e.PORTAL_VAPID) };
 }
 
 /* ---------- sesión: un texto firmado (no se puede inventar ni cambiar sin la clave del servidor) ---------- */
@@ -78,7 +83,7 @@ export function armarClientes(filasPortal, filasTrabajos) {
   for (const c of clientes) c.temas = temas[norm(c.nombre)] || [];
   return clientes;
 }
-async function clientes(E) {
+export async function clientes(E) {
   if (cache.datos && cache.hasta > Date.now()) return cache.datos;
   const [p, t, a] = await Promise.all([leerHoja(E.sa, E.hoja, 'Portal!A1:D300'), leerHoja(E.sa, E.hoja, 'Trabajos!A1:C500'), leerHoja(E.sa, E.hoja, 'Portal!G1:H30')]);
   const datos = armarClientes(p, t);
@@ -89,13 +94,13 @@ async function clientes(E) {
 const deMail = (lista, email) => lista.find((c) => c.acceso && c.mails.includes(email));
 
 // La planilla del cliente es una de las sueltas en la carpeta: primero las que se llaman PRODU o PROJECT.
-async function leerPlanilla(E, sueltos, ajustes) {
+export async function leerPlanilla(E, sueltos, ajustes, hoy) {
   const es = (f) => /produ|project|proyecto/i.test(f.name) ? 0 : 1;
   const hojas = sueltos.filter((f) => f.mimeType === 'application/vnd.google-apps.spreadsheet').sort((a, b) => es(a) - es(b)).slice(0, 3);
   for (const h of hojas) {
     try {
       const [tablero, plata] = await Promise.all([leerHoja(E.sa, h.id, 'DASHBOARD!A1:AZ80'), leerHoja(E.sa, h.id, "'$'!A1:K400", true).catch(() => [])]);
-      const progreso = armarProgreso(tablero), cuenta = armarCuenta(plata, ajustes);
+      const progreso = armarProgreso(tablero), cuenta = armarCuenta(plata, ajustes, hoy);
       if (progreso.length || cuenta) return { progreso: progreso.length ? progreso : null, cuenta };
     } catch { /* esa planilla no tiene DASHBOARD: se prueba la siguiente */ }
   }
@@ -121,7 +126,7 @@ export function crear(store, E = entorno()) {
       if (ruta === 'estado') {
         // listo = abierto para los clientes: es lo que miran los carteles «Soy cliente»
         const abierto = E.listo && await clientes(E).then((l) => l.ajustes.abierto, () => false);
-        return json(req, { listo: abierto, configurado: E.listo, clientId: E.listo ? E.clientId : null });
+        return json(req, { listo: abierto, configurado: E.listo, clientId: E.listo ? E.clientId : null, vapid: E.vapid ? E.vapid.pub : null });
       }
       if (!E.listo) return json(req, { error: 'El portal todavía no está listo.' }, 503);
 
@@ -160,7 +165,9 @@ export function crear(store, E = entorno()) {
         return json(req, { sesion: d.s });
       }
 
-      if (req.method !== 'GET') return new Response(null, { status: 405, headers: cors(req) });
+      const escribe = req.method === 'POST';
+      if (!escribe && req.method !== 'GET') return new Response(null, { status: 405, headers: cors(req) });
+      if (escribe && !ORIGENES.has(req.headers.get('origin') || '')) return new Response(null, { status: 403 });
       const s = leerSesion(E, req);
       if (!s) return json(req, { error: 'Tu sesión terminó. Entrá de nuevo.' }, 401);
       const lista = await clientes(E);
@@ -169,6 +176,14 @@ export function crear(store, E = entorno()) {
       if (!admin && !lista.ajustes.abierto) return json(req, { error: 'El portal todavía no está abierto. Te avisamos cuando puedas entrar.' }, 403);
       if (!admin && !propio) return json(req, { error: 'Tu acceso al portal está pausado. Escribinos.' }, 403);
 
+      if (escribe) return await escribir(req, ruta, { store, E, s, lista, admin, propio });
+
+      if (ruta === 'avisos') return json(req, { avisos: await leerAvisos(store, admin ? 'estudio' : propio.carpeta || 'nadie') });
+      if (ruta === 'charla') {
+        const como = new URL(req.url).searchParams.get('como');
+        const c = admin && como ? lista.find((x) => x.nombre === como) : propio;
+        return json(req, c && c.carpeta ? await leerCharla(store, c.carpeta) : { notas: {}, aprobadas: {} });
+      }
       if (ruta === 'yo') {
         return json(req, {
           email: s.e, nombre: s.n, admin, abierto: admin ? lista.ajustes.abierto : undefined, cliente: propio ? propio.nombre : null,
@@ -186,7 +201,7 @@ export function crear(store, E = entorno()) {
           carpetas = d.carpetas;
           archivos = d.archivos.map((f) => ({
             nombre: f.name, carpeta: f.carpeta, en: f.ruta[f.ruta.length - 1] || '', tipo: f.mimeType, fecha: f.modifiedTime, tam: f.size ? Number(f.size) : null, link: f.webViewLink,
-            oir: seEscucha(f) ? darPermiso(E.secreto, f.id) : undefined
+            id: f.id, oir: seEscucha(f) ? darPermiso(E.secreto, f.id) : undefined
           }));
           planilla = await leerPlanilla(E, d.archivos.filter((f) => !f.ruta.length), lista.ajustes);
         }
@@ -197,6 +212,41 @@ export function crear(store, E = entorno()) {
       return json(req, { error: 'No se pudo. Probá en un rato.' }, 500);   // sin detalles internos
     }
   };
+}
+
+/* ---------- escribir (siempre sobre la carpeta de quien entró; el admin, sobre la del cliente que está mirando) ---------- */
+async function escribir(req, ruta, { store, E, s, lista, admin, propio }) {
+  let d;
+  try { const t = await req.text(); d = t.length <= 6000 ? JSON.parse(t) : null; } catch { d = null; }
+  if (!d || typeof d !== 'object') return json(req, { error: 'No se entendió.' }, 400);
+
+  if (ruta === 'suscribir') return await suscribir(store, s.e, d.sub) ? json(req, { ok: true }) : json(req, { error: 'Este navegador no se puede suscribir.' }, 400);
+  if (ruta === 'desuscribir') { await desuscribir(store, s.e, String(d.endpoint || '')); return json(req, { ok: true }); }
+  if (ruta === 'probar') return json(req, await notificar(store, E.vapid, [s.e], { titulo: 'Así te van a llegar los avisos', texto: 'Notificaciones de Claraboya activadas.', tag: 'prueba' }));
+
+  const c = admin && d.como ? lista.find((x) => x.nombre === d.como) : propio;
+  if (!c || !c.carpeta) return json(req, { error: 'Falta la carpeta de ese cliente.' }, 404);
+  const archivo = leerPermiso(E.secreto, d.oir);   // prueba que ese archivo es de los que se le mostraron
+  if (!archivo) return json(req, { error: 'Actualizá la página y probá de nuevo.' }, 400);
+  const de = admin ? 'estudio' : 'cliente', quien = admin ? 'Claraboya' : (s.n || c.nombre).slice(0, 60), nombre = String(d.nombre || '').slice(0, 200), tema = titulo(nombre) || 'un tema';
+  // al estudio se le avisa siempre; al cliente, solo con el portal abierto y su acceso en Sí
+  const alEstudio = (a, clave) => avisar(store, E.vapid, 'estudio', E.admins, { ...a, archivo, cliente: c.nombre }, clave);
+  const alCliente = (a, clave) => (lista.ajustes.abierto && c.acceso ? avisar(store, E.vapid, c.carpeta, c.mails, { ...a, archivo }, clave) : null);
+
+  if (ruta === 'nota') {
+    const n = await sumarNota(store, c.carpeta, archivo, { texto: d.texto, seg: d.seg, de, quien, nombre });
+    if (n.error) return json(req, { error: n.error }, 400);
+    const texto = (n.seg === null ? '' : reloj(n.seg) + ' · ') + n.texto;
+    if (admin) await alCliente({ titulo: 'Claraboya te dejó una nota en ' + tema, texto, varios: (k) => k + ' notas nuevas' }, 'nota-' + archivo);
+    else await alEstudio({ titulo: c.nombre + ' · ' + tema, texto, varios: (k) => k + ' notas nuevas. La última: ' + texto }, 'nota-' + archivo);
+  } else if (ruta === 'nota-cambio') {
+    if (!d.borrar && !admin) return json(req, { error: 'Eso lo marca el estudio.' }, 403);
+    if (!await cambiarNota(store, c.carpeta, archivo, d.id, { borrar: !!d.borrar, hecho: !!d.hecho, de })) return json(req, { error: 'Esa nota ya no está.' }, 404);
+  } else if (ruta === 'aprobar') {
+    await aprobar(store, c.carpeta, archivo, !!d.si, { quien, nombre });
+    if (!admin) await alEstudio(d.si ? { titulo: c.nombre + ' aprobó ' + tema, texto: 'Versión aprobada: ' + nombre } : { titulo: c.nombre + ' sacó la aprobación de ' + tema, texto: nombre }, 'ok-' + archivo);
+  } else return json(req, { error: 'No existe.' }, 404);
+  return json(req, await leerCharla(store, c.carpeta));
 }
 
 export default (req) => crear(getStore({ name: 'portal', consistency: 'strong' }))(req);

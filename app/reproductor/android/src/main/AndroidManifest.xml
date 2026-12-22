@@ -8,6 +8,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- los avisos del portal siguen andando después de reiniciar el teléfono -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application>
         <!-- "Abrir con" y "Compartir" desde WhatsApp, Telegram, Drive, etc. abren Claraboya en el Reproductor -->
@@ -51,5 +53,11 @@
             android:name="com.claraboya.reproductor.PlayService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+
+        <!-- avisos del portal de clientes con la app cerrada -->
+        <service
+            android:name="com.claraboya.reproductor.AvisosJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>
 </manifest>
