@@ -44,6 +44,15 @@ async function pedir(sa, url) {
   return r.json();
 }
 
+// Un pedazo del contenido de un archivo (bytes desde-hasta).
+export async function pedazoDe(sa, id, desde, hasta) {
+  const r = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?alt=media`, { headers: { Authorization: 'Bearer ' + await token(sa), Range: `bytes=${desde}-${hasta}` } });
+  const rango = r.headers.get('content-range') || '', tipo = r.headers.get('content-type') || '';
+  if (r.status === 416) return { status: 416, rango };
+  if (r.status !== 206 || !rango) { await r.body?.cancel(); throw new Error('google ' + r.status); }
+  return { status: 206, rango, tipo, datos: await r.arrayBuffer() };
+}
+
 export async function leerHoja(sa, hoja, rango) {
   const j = await pedir(sa, `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(hoja)}/values/${encodeURIComponent(rango)}`);
   return j.values || [];

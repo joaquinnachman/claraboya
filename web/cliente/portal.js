@@ -88,7 +88,7 @@
       (t.pasos.length ? '<div class="pr__pasos">' + t.pasos.map(function (p) { return '<span data-v="' + p.e + '">' + (p.e === 1 ? '✓ ' : '') + esc(p.paso) + (p.e === 0.5 ? ' · en curso' : p.e ? '' : ' · falta') + '</span>'; }).join('') + '</div>' : '') +
       (listo ? '<p><b>Terminado.</b></p>' : '<p>' + (faltaGrabar.length ? '<b>Falta grabar:</b> ' + esc(lista(faltaGrabar)) + '. ' : '') + (faltaFase.length ? '<b>' + (faltaGrabar.length ? 'Después:' : 'Falta:') + '</b> ' + esc(lista(faltaFase)) + '.' : '') + '</p>') +
       (datos ? '<p>' + esc(datos) + '</p>' : '') +
-      (u || c ? '<div class="pr__acc">' + (u ? '<a href="' + esc(u.f.link) + '" target="_blank" rel="noopener">Escuchar la última (' + esc(O.fechaCorta(u.t)) + ')</a>' : '') + (c ? '<button type="button" data-abrir="' + esc(c.id) + '">Ver sus archivos</button>' : '') + '</div>' : '') +
+      (u || c ? '<div class="pr__acc">' + (u ? '<button type="button" class="pr__oir" data-oir="' + esc(u.f.oir) + '">Escuchar la última (' + esc(O.fechaCorta(u.t)) + ')</button>' : '') + (c ? '<button type="button" data-abrir="' + esc(c.id) + '">Ver sus archivos</button>' : '') + '</div>' : '') +
       '</div></details>';
   }
   function pintarTemas(d) {
@@ -110,6 +110,7 @@
   /* ---------- archivos: las mismas carpetas que en el Drive ---------- */
   function filaArchivo(x) {
     var f = x.f, info = [x.titulo !== f.nombre.replace(/\.[a-z0-9]{2,5}$/i, '').trim() ? f.nombre : O.fechaCorta(x.t), peso(x.clase === 'texto' || x.clase === 'planilla' ? 0 : f.tam)].filter(Boolean).join(' · ');
+    if (f.oir) return '<button type="button" class="pc__fila" data-oir="' + esc(f.oir) + '">' + ico(x.clase) + '<span class="pc__t"><b>' + esc(x.titulo) + '</b><small>' + esc(info) + '</small></span>' + (esNuevo(f) ? '<span class="pc__nuevo">Nuevo</span>' : '') + '</button>';
     return '<a class="pc__fila" href="' + esc(f.link) + '" target="_blank" rel="noopener">' + ico(x.clase) + '<span class="pc__t"><b>' + esc(x.titulo) + '</b><small>' + esc(info) + '</small></span>' + (esNuevo(f) ? '<span class="pc__nuevo">Nuevo</span>' : '') + '</a>';
   }
   function grupo(titulo, items, clase) { return items.length ? '<div class="ar__g ' + (clase || '') + '"><h3>' + titulo + '</h3>' + items.map(filaArchivo).join('') + '</div>' : ''; }
@@ -147,6 +148,18 @@
     return d.carpetas.filter(function (c) { return !c.dentro; }).map(function (c) { return carpeta(c, d).html; }).join('') +
       (sueltos.length ? (d.carpetas.length ? carpetaHtml('', 'Fuera de las carpetas', 'otro', cuantos(sueltos.length, 'archivo', 'archivos'), sueltos.some(esNuevo), contenido(sueltos)) : '<div style="display:grid;gap:14px">' + contenido(sueltos) + '</div>') : '');
   }
+  // escuchar: se toca un archivo y suena abajo, sin salir de acá
+  $('vAdentro').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-oir]'); if (!b || !datos) return;
+    var f = datos.archivos.filter(function (x) { return x.oir === b.getAttribute('data-oir'); })[0]; if (!f) return;
+    var x = O.leer(f), tema = x.tema ? temaDe(f, x) : '';
+    window.PortalEscuchar.tocar({ id: f.oir, url: API.replace(/portal\/$/, 'portal-audio') + '?p=' + encodeURIComponent(f.oir), titulo: tema || x.titulo, info: tema ? x.titulo : f.carpeta, link: f.link, video: x.clase === 'video' });
+  });
+  function temaDe(f, x) {
+    var c = datos.carpetas.filter(function (y) { return y.id === f.en; })[0], n = c && O.norm(c.nombre);
+    return c && x.tema.indexOf(n) >= 0 ? c.nombre : x.tema;
+  }
+
   // desde un tema, «Ver sus archivos» abre su carpeta
   $('temas').addEventListener('click', function (e) {
     var b = e.target.closest('[data-abrir]'), c = b && document.getElementById('c-' + b.getAttribute('data-abrir'));
@@ -170,6 +183,7 @@
 
   function pintar(d, quien) {
     d.carpetas = d.carpetas || [];
+    datos = d;
     var nombre = quien.admin && d.comoAdmin ? d.cliente : (quien.nombre || d.cliente).split(' ')[0];
     $('hola').textContent = 'Hola, ' + nombre;
     var v = vistos();
@@ -183,9 +197,10 @@
     if (!d.comoAdmin) { v[d.cliente] = Date.now(); guardar(KV, JSON.stringify(v)); }
   }
 
-  var pedido = 0;
+  var pedido = 0, datos = null;
   function cargarDatos(quien, como) {
     var turno = ++pedido;
+    window.PortalEscuchar.cerrar();
     estado('Cargando…');
     return api('datos' + (como ? '?como=' + encodeURIComponent(como) : '')).then(function (d) {
       if (turno !== pedido) return;   // ya eligió otro cliente
@@ -216,7 +231,7 @@
     if (sel.value) cargarDatos(quien, sel.value); else estado('Todavía no hay clientes en la pestaña Portal.');
   }
 
-  function salir() { guardar(K, null); location.replace(location.pathname); }
+  function salir() { window.PortalEscuchar.cerrar(); guardar(K, null); location.replace(location.pathname); }
   $('salir').addEventListener('click', salir);
 
   /* ---------- arranque ---------- */

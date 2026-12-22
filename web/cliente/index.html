@@ -77,6 +77,32 @@
   .pr__sub{ margin:10px 0 0; font-size:13px; font-weight:600; color:var(--soft); }
   .pr__luego{ margin:6px 0 0; font-size:14px; line-height:1.6; }
 
+  /* escuchar acá mismo */
+  button.pc__fila{ width:100%; background:none; border:0; border-top:1px solid var(--line); font:inherit; text-align:left; cursor:pointer; }
+  .pc__fila[data-suena] .pc__ico{ background:var(--paper); color:#1F2426; }
+  .pc__fila[data-suena] b{ color:#EBA3A4; }
+  .pr__acc button.pr__oir{ background:var(--paper); color:#1F2426; border-color:var(--paper); }
+  .rp{ position:fixed; z-index:390; left:50%; transform:translateX(-50%); bottom:calc(12px + env(safe-area-inset-bottom,0px)); width:min(100% - 20px,760px); background:#101415; border:1px solid rgba(242,242,242,.16); border-radius:16px; box-shadow:0 12px 34px rgba(0,0,0,.5); padding:10px 12px; display:grid; grid-template-columns:minmax(0,1fr); gap:6px; }
+  .rp[hidden]{ display:none; }
+  html[data-app] .rp{ bottom:calc(var(--tab-bar) + var(--safe-b) + 10px); }
+  html.pc-suena .pc{ padding-bottom:150px; }
+  .rp__fila{ display:flex; align-items:center; gap:6px; }
+  .rp__que{ flex:1; min-width:0; padding:0 6px; }
+  .rp__que b, .rp__que small{ display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .rp__que b{ font-size:14.5px; font-weight:600; }
+  .rp__que small{ font-size:12px; color:var(--soft); margin-top:1px; }
+  .rp__que small a{ color:var(--paper); }
+  .rp button{ flex:none; width:44px; height:44px; border:0; border-radius:50%; background:none; color:var(--paper); display:grid; place-items:center; cursor:pointer; font:700 11px var(--body); }
+  .rp button svg{ width:22px; height:22px; fill:currentColor; }
+  .rp .rp__play{ background:var(--rosa); color:#1F2426; }
+  .rp__play[data-carga]{ animation:rpLate 1s ease-in-out infinite; }
+  @keyframes rpLate{ 50%{ opacity:.45; } }
+  .rp__linea{ display:flex; align-items:center; gap:9px; font-size:12px; color:var(--soft); font-variant-numeric:tabular-nums; }
+  .rp__linea span{ min-width:34px; } .rp__linea span:last-child{ text-align:right; }
+  .rp input{ flex:1; min-width:0; height:28px; margin:0; accent-color:var(--rosa); cursor:pointer; }
+  .rp video{ width:100%; max-height:46vh; border-radius:10px; background:#000; }
+  .rp button:focus-visible, .rp input:focus-visible{ outline:2px solid var(--paper); outline-offset:2px; }
+
   /* archivos, como en el Drive */
   .ar__carpeta{ border-top:1px solid var(--line); scroll-margin-top:76px; }
   .ar > .ar__carpeta:first-child{ border-top:0; }
@@ -91,7 +117,7 @@
   .ar__mas > summary{ display:flex; align-items:center; gap:8px; font-size:13.5px; font-weight:600; min-height:36px; color:var(--soft); }
   .ar__drive{ font-size:12.5px; color:var(--soft); justify-self:start; }
   @media (max-width:420px){ .ar__dentro{ padding-left:12px; margin-left:8px; } }
-  @media (prefers-reduced-motion:reduce){ .pc__flecha{ transition:none; } }
+  @media (prefers-reduced-motion:reduce){ .pc__flecha{ transition:none; } .rp__play[data-carga]{ animation:none; opacity:.6; } }
   .pc__admin{ background:#2A0A0B; border:1px solid rgba(217,120,122,.35); border-radius:14px; padding:14px 16px; display:grid; gap:10px; }
   .pc__admin label{ font-size:13px; color:var(--soft); display:grid; gap:6px; }
   .pc__admin select{ min-height:44px; border-radius:8px; border:1px solid var(--line); background:var(--ink); color:var(--paper); padding:0 10px; font:inherit; }
@@ -138,7 +164,20 @@
     <button type="button" id="salir" hidden>Salir</button>
   </div>
 </main>
+
+<section class="rp" id="rp" hidden aria-label="Reproductor">
+  <video id="rpVideo" playsinline hidden></video>
+  <div class="rp__fila">
+    <button type="button" class="rp__play" id="rpPlay" aria-label="Pausar"></button>
+    <div class="rp__que"><b id="rpTitulo"></b><small id="rpInfo" aria-live="polite"></small></div>
+    <button type="button" id="rpMenos" aria-label="Retroceder 10 segundos">−10</button>
+    <button type="button" id="rpMas" aria-label="Adelantar 10 segundos">+10</button>
+    <button type="button" id="rpCerrar" aria-label="Cerrar el reproductor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4L12 13.4 6.4 19 5 17.6 10.6 12 5 6.4z"/></svg></button>
+  </div>
+  <div class="rp__linea"><span id="rpVa">0:00</span><input type="range" id="rpPos" min="0" max="1000" value="0" step="1" aria-label="Posición"><span id="rpDura">0:00</span></div>
+</section>
 <script src="orden.js"></script>
+<script src="escuchar.js"></script>
 <script src="portal.js"></script>
 </body>
 </html>

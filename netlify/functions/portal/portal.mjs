@@ -18,12 +18,13 @@ import crypto from 'node:crypto';
 import { getStore } from '@netlify/blobs';
 import { verificarGoogle, leerHoja, archivosDe } from './google.mjs';
 import { armarProgreso } from './progreso.mjs';
+import { darPermiso, seEscucha } from './permiso.mjs';
 
 const WEB = 'https://claraboyaestudio.netlify.app';
 const ORIGENES = new Set([WEB, 'https://localhost']);
 const DIAS_SESION = 30;
 
-function entorno() {
+export function entorno() {
   const e = process.env;
   let sa = null;
   try { sa = e.PORTAL_SA ? JSON.parse(Buffer.from(e.PORTAL_SA, 'base64').toString('utf8')) : null; } catch { sa = null; }
@@ -173,7 +174,8 @@ export function crear(store, E = entorno()) {
           const d = await archivosDe(E.sa, c.carpeta);
           carpetas = d.carpetas;
           archivos = d.archivos.map((f) => ({
-            nombre: f.name, carpeta: f.carpeta, en: f.ruta[f.ruta.length - 1] || '', tipo: f.mimeType, fecha: f.modifiedTime, tam: f.size ? Number(f.size) : null, link: f.webViewLink
+            nombre: f.name, carpeta: f.carpeta, en: f.ruta[f.ruta.length - 1] || '', tipo: f.mimeType, fecha: f.modifiedTime, tam: f.size ? Number(f.size) : null, link: f.webViewLink,
+            oir: seEscucha(f) ? darPermiso(E.secreto, f.id) : undefined
           }));
           progreso = await leerProgreso(E, d.archivos.filter((f) => !f.ruta.length));
         }

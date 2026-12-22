@@ -6,6 +6,7 @@ La versión vive en el archivo `VERSION`. Lo nuevo se anota en "Próxima versió
 ## Próxima versión
 - Portal de clientes, «Cómo vienen tus temas»: de un vistazo se ve cuántos temas están listos y, en cada uno, por dónde va (preproducción, grabación, edición, mezcla y master), el porcentaje y qué falta. Sale solo de la planilla de avance de cada cliente. Desde ahí se escucha la última versión o se abren sus archivos.
 - Portal de clientes, «Mis archivos»: ahora están las mismas carpetas que en el Drive. Adentro de cada una, la última versión va arriba y destacada; las anteriores, los karaokes, las letras y las maquetas quedan cada una en su grupo.
+- Portal de clientes: los temas se escuchan ahí mismo, sin pasar por Drive. Tocás una versión y suena abajo, con la posición, ±10 segundos y los controles del teléfono; podés seguir mirando mientras suena. Los videos también se ven ahí.
 - El botón para entrar con Google ya no sale con un marco blanco.
 
 ## 7.4.1 — 21/12/2026
