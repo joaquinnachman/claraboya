@@ -7,7 +7,9 @@
 
    Datos: pestaña «Portal» de la planilla de la Oficina (Cliente | Mail de Google | Carpeta de Drive | Acceso),
    pestaña «Trabajos» (Trabajo | Cliente | Etapa …) y la carpeta de Drive de cada cliente.
-   Al cliente solo le llegan el nombre del trabajo, la etapa y sus archivos: nunca notas, precios ni próximos pasos internos.
+   El avance de cada tema sale de la pestaña DASHBOARD de la planilla PRODU que está suelta en la carpeta del cliente
+   (la pestaña «$» no se lee nunca).
+   Al cliente solo le llegan el nombre del trabajo, la etapa, el avance y sus archivos: nunca notas, precios ni próximos pasos internos.
 
    Variables de entorno (Netlify → Site configuration → Environment variables), ninguna va al repo:
    PORTAL_GOOGLE_CLIENT_ID, PORTAL_SA (JSON de la cuenta de servicio, en base64), PORTAL_SECRET (32+ caracteres al azar),
@@ -15,6 +17,7 @@
 import crypto from 'node:crypto';
 import { getStore } from '@netlify/blobs';
 import { verificarGoogle, leerHoja, archivosDe } from './google.mjs';
+import { armarProgreso } from './progreso.mjs';
 
 const WEB = 'https://claraboyaestudio.netlify.app';
 const ORIGENES = new Set([WEB, 'https://localhost']);
@@ -79,6 +82,19 @@ async function clientes(E) {
   return cache.datos;
 }
 const deMail = (lista, email) => lista.find((c) => c.acceso && c.mails.includes(email));
+
+// La planilla de avance es una de las sueltas en la carpeta: primero las que se llaman PRODU o PROJECT.
+async function leerProgreso(E, sueltos) {
+  const es = (f) => /produ|project|proyecto/i.test(f.name) ? 0 : 1;
+  const hojas = sueltos.filter((f) => f.mimeType === 'application/vnd.google-apps.spreadsheet').sort((a, b) => es(a) - es(b)).slice(0, 3);
+  for (const h of hojas) {
+    try {
+      const p = armarProgreso(await leerHoja(E.sa, h.id, 'DASHBOARD!A1:AZ80'));
+      if (p.length) return p;
+    } catch { /* esa planilla no tiene DASHBOARD: se prueba la siguiente */ }
+  }
+  return null;
+}
 
 /* ---------- respuestas ---------- */
 function cors(req) {
@@ -152,13 +168,16 @@ export function crear(store, E = entorno()) {
         let c = propio;
         if (admin && como) c = lista.find((x) => x.nombre === como);
         if (!c) return json(req, { error: 'Ese cliente no está en la pestaña Portal.' }, 404);
-        let archivos = [], sinCarpeta = !c.carpeta;
+        let archivos = [], carpetas = [], progreso = null;
         if (c.carpeta) {
-          archivos = (await archivosDe(E.sa, c.carpeta)).map((f) => ({
-            nombre: f.name, carpeta: f.carpeta, tipo: f.mimeType, fecha: f.modifiedTime, tam: f.size ? Number(f.size) : null, link: f.webViewLink
+          const d = await archivosDe(E.sa, c.carpeta);
+          carpetas = d.carpetas;
+          archivos = d.archivos.map((f) => ({
+            nombre: f.name, carpeta: f.carpeta, en: f.ruta[f.ruta.length - 1] || '', tipo: f.mimeType, fecha: f.modifiedTime, tam: f.size ? Number(f.size) : null, link: f.webViewLink
           }));
+          progreso = await leerProgreso(E, d.archivos.filter((f) => !f.ruta.length));
         }
-        return json(req, { cliente: c.nombre, temas: c.temas, archivos, sinCarpeta, comoAdmin: admin && !!como });
+        return json(req, { cliente: c.nombre, temas: c.temas, progreso, carpetas, archivos, sinCarpeta: !c.carpeta, comoAdmin: admin && !!como });
       }
       return json(req, { error: 'No existe.' }, 404);
     } catch {

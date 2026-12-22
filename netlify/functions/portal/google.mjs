@@ -56,13 +56,27 @@ async function hijos(sa, carpeta) {
   return j.files || [];
 }
 
-// Lo que hay en la carpeta del cliente y en sus subcarpetas (un nivel: «Temporal/mezcla v2.wav»).
-export async function archivosDe(sa, carpeta) {
-  const out = [];
-  const primeros = await hijos(sa, carpeta);
-  const sub = primeros.filter((f) => f.mimeType === 'application/vnd.google-apps.folder').slice(0, 30);
-  for (const f of primeros) if (f.mimeType !== 'application/vnd.google-apps.folder') out.push({ ...f, carpeta: '' });
-  const listas = await Promise.all(sub.map((s) => hijos(sa, s.id).then((l) => l.map((f) => ({ ...f, carpeta: s.name })))));
-  for (const l of listas) for (const f of l) if (f.mimeType !== 'application/vnd.google-apps.folder') out.push(f);
-  return out.sort((a, b) => (a.modifiedTime < b.modifiedTime ? 1 : -1)).slice(0, 300);
+// El árbol de la carpeta del cliente, tal cual está en Drive (hasta 3 niveles, 80 carpetas y 600 archivos).
+// Cada archivo lleva `ruta` (los ids de sus carpetas, de afuera hacia adentro) y `carpeta` (el nombre de la suya).
+const CARPETA = 'application/vnd.google-apps.folder';
+export async function archivosDe(sa, raiz) {
+  const carpetas = [], archivos = [];
+  let nivel = [{ id: raiz, nombre: '', ruta: [] }];
+  for (let n = 0; n <= 3 && nivel.length; n++) {
+    const listas = await Promise.all(nivel.map((c) => hijos(sa, c.id)));
+    const sigue = [];
+    listas.forEach((lista, i) => {
+      const c = nivel[i];
+      for (const f of lista) {
+        if (f.mimeType !== CARPETA) { archivos.push({ ...f, carpeta: c.nombre, ruta: c.ruta }); continue; }
+        if (n === 3 || carpetas.length >= 80) continue;
+        const sub = { id: f.id, nombre: String(f.name).trim(), ruta: [...c.ruta, f.id], link: f.webViewLink };
+        carpetas.push({ id: sub.id, nombre: sub.nombre, dentro: c.ruta.length ? c.id : '', link: sub.link });
+        sigue.push(sub);
+      }
+    });
+    nivel = sigue;
+  }
+  archivos.sort((a, b) => (a.modifiedTime < b.modifiedTime ? 1 : -1));
+  return { carpetas, archivos: archivos.slice(0, 600) };
 }
