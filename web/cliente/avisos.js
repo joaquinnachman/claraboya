@@ -6,7 +6,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   var INSTALADA = (function () { try { return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; } })();
-  var api, sesion, clave, rep = null;
+  var api, sesion, clave, alActivar, rep = null;
   function estado(t, boton, prueba) { $('cajaAvisos').hidden = false; $('avTexto').textContent = t; $('avBoton').hidden = !boton; if (boton) $('avBoton').textContent = boton; $('avProbar').hidden = !prueba; }
   function bytes(s) { var b = atob(s.replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
   function post(ruta, d) { return api(ruta, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }).then(function (r) { if (r.__status !== 200) throw new Error(r.error || 'No se pudo.'); return r; }); }
@@ -32,7 +32,8 @@
   }
   $('avBoton').addEventListener('click', function () {
     var b = this; b.disabled = true;
-    (b.getAttribute('data-on') ? apagar() : prender()).then(pintar, function () { estado('No se pudo activar. Probá de nuevo en un rato.', 'Activar'); }).then(function () { b.disabled = false; });
+    var on = b.getAttribute('data-on');
+    (on ? apagar() : prender()).then(pintar).then(function () { if (!on && b.getAttribute('data-on')) alActivar(); }).catch(function () { estado('No se pudo activar. Probá de nuevo en un rato.', 'Activar'); }).then(function () { b.disabled = false; });
   });
   $('avProbar').addEventListener('click', function () {
     var b = this; b.disabled = true;
@@ -46,7 +47,7 @@
 
   window.PortalAvisos = {
     iniciar: function (o) {
-      api = o.api; sesion = o.sesion; clave = o.vapid;
+      api = o.api; alActivar = o.alActivar; sesion = o.sesion; clave = o.vapid;
       var c = window.Capacitor; rep = o.nativo && c && c.Plugins && c.Plugins.Reproductor && c.Plugins.Reproductor.avisosEstado ? c.Plugins.Reproductor : null;
       if (o.nativo && !rep) { $('cajaAvisos').hidden = true; return; }
       if (rep) { rep.avisosEstado().then(function (r) { if (r.activo) return rep.avisosActivar({ sesion: sesion() }); }).then(pintar, function () { $('cajaAvisos').hidden = true; }); return; }

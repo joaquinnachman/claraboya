@@ -59,10 +59,11 @@ export function leerAjustes(filas) {
   for (const f of filas) if (f[0]) v[limpio(f[0])] = String(f[1] == null ? '' : f[1]).trim();
   const de = (re) => { const k = Object.keys(v).find((x) => re.test(x)); return k ? v[k] : ''; };
   const num = (t, sino) => { const n = Number(String(t).replace(/[^\d]/g, '')); return t && isFinite(n) ? n : sino; };
-  const link = de(/^LINK DE PAGO/);
+  const link = de(/^LINK DE PAGO/), act = /\/d\/([\w-]{20,80})/.exec(de(/^PLANILLA DE ACTIVIDAD/));
   return {
     abierto: /^(s[ií]|x|ok|true)$/i.test(de(/^PORTAL ABIERTO/)),
     desde: num(de(/DESDE EL DIA/), 1), hasta: num(de(/HASTA EL DIA/), 10), minimo: num(de(/^SALDO CHICO/), 0),
-    alias: de(/^ALIAS/).slice(0, 60), titular: de(/^A NOMBRE DE/).slice(0, 80), link: /^https:\/\/[^\s"'<>]+$/.test(link) ? link.slice(0, 300) : ''
+    alias: de(/^ALIAS/).slice(0, 60), titular: de(/^A NOMBRE DE/).slice(0, 80), link: /^https:\/\/[^\s"'<>]+$/.test(link) ? link.slice(0, 300) : '',
+    actividad: act ? act[1] : ''
   };
 }

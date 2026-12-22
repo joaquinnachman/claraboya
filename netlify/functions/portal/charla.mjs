@@ -22,12 +22,13 @@ async function todos(store, prefijo) {
   return l.filter(Boolean);
 }
 
-export async function leerCharla(store, carpeta) {
-  const [n, o] = await Promise.all([todos(store, `nota/${carpeta}/`), todos(store, `ok/${carpeta}/`)]);
+// `tildadas`: las notas marcadas como hechas en la app del estudio (mandan sobre lo guardado acá)
+export async function leerCharla(store, carpeta, tildadas) {
+  const [n, o, h] = await Promise.all([todos(store, `nota/${carpeta}/`), todos(store, `ok/${carpeta}/`), tildadas || null]);
   const notas = {}, aprobadas = {};
   for (const x of n.sort((a, b) => (a.seg ?? -1) - (b.seg ?? -1) || a.t - b.t)) {
     const [, , archivo, id] = x.clave.split('/');
-    (notas[archivo] = notas[archivo] || []).push({ id, t: x.t, seg: x.seg, texto: x.texto, de: x.de, quien: x.quien, hecho: !!x.hecho });
+    (notas[archivo] = notas[archivo] || []).push({ id, t: x.t, seg: x.seg, texto: x.texto, de: x.de, quien: x.quien, hecho: h && id in h ? h[id] : !!x.hecho });
   }
   for (const x of o) aprobadas[x.clave.split('/')[2]] = { t: x.t, quien: x.quien };
   return { notas, aprobadas };

@@ -1,7 +1,7 @@
 /* Lo que el portal necesita de Google, sin dependencias:
    - verificar el inicio de sesión del cliente (el "ID token" que da el botón de Google);
    - leer la planilla de la Oficina y la carpeta de Drive de cada cliente con la cuenta de servicio
-     (una cuenta propia del portal, que solo puede LEER lo que Joaquín le compartió). */
+     (una cuenta propia del portal: solo ve lo que Joaquín le compartió, como lector; escribe únicamente en la planilla de actividad). */
 import crypto from 'node:crypto';
 
 const b64url = (buf) => Buffer.from(buf).toString('base64').replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
@@ -25,7 +25,7 @@ async function token(sa) {
   const cabeza = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
   const cuerpo = b64url(JSON.stringify({
     iss: sa.client_email, aud: 'https://oauth2.googleapis.com/token', iat: ahora, exp: ahora + 3600,
-    scope: 'https://www.googleapis.com/auth/spreadsheets.readonly https://www.googleapis.com/auth/drive.readonly'
+    scope: 'https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive.readonly'
   }));
   const firma = b64url(crypto.sign('RSA-SHA256', Buffer.from(cabeza + '.' + cuerpo), sa.private_key));
   const r = await fetch('https://oauth2.googleapis.com/token', {
@@ -57,6 +57,22 @@ export async function pedazoDe(sa, id, desde, hasta) {
 export async function leerHoja(sa, hoja, rango, crudo) {
   const j = await pedir(sa, `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(hoja)}/values/${encodeURIComponent(rango)}${crudo ? '?valueRenderOption=UNFORMATTED_VALUE' : ''}`);
   return j.values || [];
+}
+
+const HOJAS = 'https://sheets.googleapis.com/v4/spreadsheets/';
+async function mandarHoja(sa, url, metodo, cuerpo) {
+  const r = await fetch(url, { method: metodo, headers: { Authorization: 'Bearer ' + await token(sa), 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo), signal: AbortSignal.timeout(7000) });
+  if (!r.ok) throw new Error('google ' + r.status);
+  return r.json();
+}
+// modo «append» (filas nuevas al final) o «update» (esas celdas). RAW: se guarda como texto, nunca como fórmula.
+export function escribirHoja(sa, hoja, rango, values, modo) {
+  const u = `${HOJAS}${encodeURIComponent(hoja)}/values/${encodeURIComponent(rango)}`;
+  return modo === 'append' ? mandarHoja(sa, u + ':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS', 'POST', { values }) : mandarHoja(sa, u + '?valueInputOption=RAW', 'PUT', { values });
+}
+export async function borrarFilas(sa, hoja, tab, desde, hasta) {
+  const j = await pedir(sa, `${HOJAS}${encodeURIComponent(hoja)}?fields=sheets.properties`), s = j.sheets.find((x) => x.properties.title === tab);
+  if (s) await mandarHoja(sa, `${HOJAS}${encodeURIComponent(hoja)}:batchUpdate`, 'POST', { requests: [{ deleteDimension: { range: { sheetId: s.properties.sheetId, dimension: 'ROWS', startIndex: desde, endIndex: hasta } } }] });
 }
 
 const CAMPOS = 'files(id,name,mimeType,createdTime,modifiedTime,size,webViewLink,lastModifyingUser(emailAddress))';

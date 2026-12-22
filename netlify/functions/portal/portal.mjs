@@ -6,6 +6,7 @@
    - datos     GET   temas, cuenta y archivos del cliente (admin: ?como=Nombre)
    - charla    GET   notas y mezclas aprobadas de ese cliente
    - nota, nota-cambio, aprobar   POST  escribir, borrar o marcar una nota; aprobar una versión
+   - hizo      POST  qué usa el cliente (entrar, escuchar, bajar…): se anota en la planilla de actividad
    - avisos    GET   los últimos avisos (los lee la app de Android); suscribir, desuscribir, probar  POST  notificaciones
 
    Datos: pestaña «Portal» de la planilla de la Oficina (Cliente | Mail de Google | Carpeta de Drive | Acceso),
@@ -23,6 +24,7 @@ import { getStore } from '@netlify/blobs';
 import { verificarGoogle, leerHoja, archivosDe } from './google.mjs';
 import { armarProgreso } from './progreso.mjs';
 import { armarCuenta, leerAjustes } from './cuenta.mjs';
+import { anotar, pendiente, marcar, hechas, fechaHora } from './actividad.mjs';
 import { darPermiso, leerPermiso, seEscucha } from './permiso.mjs';
 import { clavesVapid } from './push.mjs';
 import { leerCharla, sumarNota, cambiarNota, aprobar, leerAvisos, avisar, notificar, suscribir, desuscribir, reloj, titulo } from './charla.mjs';
@@ -182,7 +184,7 @@ export function crear(store, E = entorno()) {
       if (ruta === 'charla') {
         const como = new URL(req.url).searchParams.get('como');
         const c = admin && como ? lista.find((x) => x.nombre === como) : propio;
-        return json(req, c && c.carpeta ? await leerCharla(store, c.carpeta) : { notas: {}, aprobadas: {} });
+        return json(req, c && c.carpeta ? await leerCharla(store, c.carpeta, hechas(E, lista.ajustes.actividad, c.carpeta)) : { notas: {}, aprobadas: {} });
       }
       if (ruta === 'yo') {
         return json(req, {
@@ -214,12 +216,35 @@ export function crear(store, E = entorno()) {
   };
 }
 
+/* ---------- qué usan los clientes (lo del admin no se cuenta) ---------- */
+const USOS = { entro: 'Entró', escucho: 'Escuchó', bajo: 'Bajó', cuenta: 'Copió el alias', pago: 'Avisó que pagó', sesion: 'Pidió una sesión', avisos: 'Activó las notificaciones' };
+async function hizo(req, d, { store, E, s, lista, admin, propio }) {
+  if (admin || !propio || !Object.hasOwn(USOS, d.que)) return new Response(null, { status: 204, headers: cors(req) });
+  const quien = (s.n || s.e).slice(0, 60), hoja = lista.ajustes.actividad;
+  let detalle = '', archivo = '', nombre = '';
+  if (d.que === 'escucho' || d.que === 'bajo') {
+    archivo = leerPermiso(E.secreto, d.oir) || ''; if (!archivo) return new Response(null, { status: 204, headers: cors(req) });
+    nombre = String(d.nombre || '').slice(0, 200); detalle = nombre;
+  } else if (d.que === 'sesion') detalle = /^[\wáéíóúñ/ :]{0,60}$/i.test(d.detalle || '') ? d.detalle || '' : '';
+  // lo mismo repetido en media hora se anota una sola vez
+  const k = 'uso/' + crypto.createHash('sha256').update([s.e, d.que, archivo || detalle].join('|')).digest('base64url').slice(0, 24), antes = await store.get(k, { type: 'json' });
+  if (antes && Date.now() - antes.t < 30 * 60000) return new Response(null, { status: 204, headers: cors(req) });
+  await store.setJSON(k, { t: Date.now() });
+  await anotar(store, E, hoja, 'Uso', [fechaHora(), propio.nombre, quien, USOS[d.que], detalle]);
+  if (d.que === 'pago' || d.que === 'sesion') {   // esto pide algo del estudio: va también a Pendientes, y avisa
+    await anotar(store, E, hoja, 'Pendientes', pendiente(crypto.randomUUID(), propio, quien, USOS[d.que], '', '', detalle, '', ''));
+    await avisar(store, E.vapid, 'estudio', E.admins, { titulo: propio.nombre + (d.que === 'pago' ? ' avisa que pagó' : ' quiere una sesión'), texto: detalle || 'Te escribe por WhatsApp.', cliente: propio.nombre }, d.que + '-' + propio.carpeta);
+  }
+  return new Response(null, { status: 204, headers: cors(req) });
+}
+
 /* ---------- escribir (siempre sobre la carpeta de quien entró; el admin, sobre la del cliente que está mirando) ---------- */
 async function escribir(req, ruta, { store, E, s, lista, admin, propio }) {
   let d;
   try { const t = await req.text(); d = t.length <= 6000 ? JSON.parse(t) : null; } catch { d = null; }
   if (!d || typeof d !== 'object') return json(req, { error: 'No se entendió.' }, 400);
 
+  if (ruta === 'hizo') return await hizo(req, d, { store, E, s, lista, admin, propio });
   if (ruta === 'suscribir') return await suscribir(store, s.e, d.sub) ? json(req, { ok: true }) : json(req, { error: 'Este navegador no se puede suscribir.' }, 400);
   if (ruta === 'desuscribir') { await desuscribir(store, s.e, String(d.endpoint || '')); return json(req, { ok: true }); }
   if (ruta === 'probar') return json(req, await notificar(store, E.vapid, [s.e], { titulo: 'Así te van a llegar los avisos', texto: 'Notificaciones de Claraboya activadas.', tag: 'prueba' }));
@@ -233,20 +258,24 @@ async function escribir(req, ruta, { store, E, s, lista, admin, propio }) {
   const alEstudio = (a, clave) => avisar(store, E.vapid, 'estudio', E.admins, { ...a, archivo, cliente: c.nombre }, clave);
   const alCliente = (a, clave) => (lista.ajustes.abierto && c.acceso ? avisar(store, E.vapid, c.carpeta, c.mails, { ...a, archivo }, clave) : null);
 
+  const hoja = lista.ajustes.actividad;
   if (ruta === 'nota') {
     const n = await sumarNota(store, c.carpeta, archivo, { texto: d.texto, seg: d.seg, de, quien, nombre });
     if (n.error) return json(req, { error: n.error }, 400);
     const texto = (n.seg === null ? '' : reloj(n.seg) + ' · ') + n.texto;
     if (admin) await alCliente({ titulo: 'Claraboya te dejó una nota en ' + tema, texto, varios: (k) => k + ' notas nuevas' }, 'nota-' + archivo);
     else await alEstudio({ titulo: c.nombre + ' · ' + tema, texto, varios: (k) => k + ' notas nuevas. La última: ' + texto }, 'nota-' + archivo);
+    if (!admin) await anotar(store, E, hoja, 'Pendientes', pendiente(n.id, c, quien, 'Nota', tema, n.seg === null ? '' : reloj(n.seg), n.texto, archivo, nombre));
   } else if (ruta === 'nota-cambio') {
     if (!d.borrar && !admin) return json(req, { error: 'Eso lo marca el estudio.' }, 403);
     if (!await cambiarNota(store, c.carpeta, archivo, d.id, { borrar: !!d.borrar, hecho: !!d.hecho, de })) return json(req, { error: 'Esa nota ya no está.' }, 404);
+    await marcar(E, hoja, d.id, d.borrar ? 'Borrada' : d.hecho ? 'Sí' : '');
   } else if (ruta === 'aprobar') {
     await aprobar(store, c.carpeta, archivo, !!d.si, { quien, nombre });
     if (!admin) await alEstudio(d.si ? { titulo: c.nombre + ' aprobó ' + tema, texto: 'Versión aprobada: ' + nombre } : { titulo: c.nombre + ' sacó la aprobación de ' + tema, texto: nombre }, 'ok-' + archivo);
+    if (!admin) await anotar(store, E, hoja, 'Pendientes', pendiente(crypto.randomUUID(), c, quien, d.si ? 'Aprobó' : 'Sacó la aprobación', tema, '', nombre, archivo, nombre));
   } else return json(req, { error: 'No existe.' }, 404);
-  return json(req, await leerCharla(store, c.carpeta));
+  return json(req, await leerCharla(store, c.carpeta, hechas(E, hoja, c.carpeta)));
 }
 
 export default (req) => crear(getStore({ name: 'portal', consistency: 'strong' }))(req);

@@ -109,6 +109,16 @@
       (sin.length ? '<div><p class="pr__sub">Todavía sin empezar</p><p class="pr__luego">' + sin.map(function (t) { return esc(t.nombre); }).join(' · ') + '</p></div>' : '') + '</div>';
   }
 
+  /* ---------- qué se usa: le sirve al estudio para saber si el portal ayuda (está contado en Privacidad; lo del admin no se anota) ---------- */
+  var esAdmin = false, hechos = {};
+  function hizo(que, d) {
+    d = d || {}; var k = que + (d.nombre || d.detalle || '');
+    if (esAdmin || hechos[k]) return; hechos[k] = 1;
+    d.que = que;
+    var s = leer(K); if (!s) return;
+    fetch(API + 'hizo', { method: 'POST', keepalive: true, headers: { Authorization: 'Bearer ' + s, 'Content-Type': 'application/json' }, body: JSON.stringify(d) }).catch(function () { /* no importa */ });
+  }
+
   /* ---------- mi cuenta (la pestaña «$» de su planilla) ---------- */
   var plata = function (n) { return '$' + Number(n).toLocaleString('es-AR', { maximumFractionDigits: 0 }); };
   var dia = function (iso) { return iso ? O.fechaCorta(new Date(iso + 'T12:00:00').getTime()) : 'Sin fecha'; };
@@ -135,13 +145,15 @@
     var wa = 'https://wa.me/5491168499750?text=' + encodeURIComponent('Hola! Soy ' + d.cliente + '. Ya transferí ' + plata(monto) + ', te mando el comprobante.');
     $('cuenta').innerHTML = '<div class="ct"><div class="ct__num"><strong' + (t[2] ? ' data-ok' : '') + '>' + esc(t[0]) + '</strong><p>' + esc(t[1]) + '</p></div>' +
       (hay && c.alias ? '<div class="ct__pago"><span>Alias para transferir<b>' + esc(c.alias) + '</b>' + (c.titular ? 'A nombre de ' + esc(c.titular) : '') + '</span><span class="pr__acc" style="flex:none"><button type="button" data-copiar="' + esc(c.alias) + '">Copiar alias</button></span></div>' : '') +
-      (hay ? '<div class="pr__acc">' + (c.link ? '<a href="' + esc(c.link) + '" target="_blank" rel="noopener">Pagar</a>' : '') + '<a href="' + esc(wa) + '" target="_blank" rel="noopener">Avisar que pagué</a></div>' : '') +
+      (hay ? '<div class="pr__acc">' + (c.link ? '<a href="' + esc(c.link) + '" target="_blank" rel="noopener">Pagar</a>' : '') + '<a data-hizo="pago" href="' + esc(wa) + '" target="_blank" rel="noopener">Avisar que pagué</a></div>' : '') +
       (c.porPagar.length ? '<div class="ar__g"><h3>' + (hay ? 'Sesiones por pagar' : 'Lo que queda') + '</h3>' + c.porPagar.map(filaSesion).join('') + '</div>' : '') +
       '<div>' + pliegue('Sesiones pagadas', c.pagadas.map(filaSesion)) + pliegue('Tus pagos', c.pagos.map(function (p) { return '<div class="ct__fila"><span>' + esc(dia(p.fecha)) + '</span><b>' + plata(p.monto) + '</b></div>'; })) + '</div></div>';
   }
   function pliegue(titulo, filas) { return filas.length ? '<details class="ar__mas"><summary>' + FLECHA + titulo + ' (' + filas.length + ')</summary><div>' + filas.join('') + '</div></details>' : ''; }
   $('cuenta').addEventListener('click', function (e) {
+    var u = e.target.closest('[data-hizo]'); if (u) hizo(u.getAttribute('data-hizo'));
     var b = e.target.closest('[data-copiar]'); if (!b) return;
+    hizo('cuenta');
     var listo = function () { b.textContent = 'Copiado'; setTimeout(function () { b.textContent = 'Copiar alias'; }, 1800); };
     if (navigator.clipboard) navigator.clipboard.writeText(b.getAttribute('data-copiar')).then(listo, function () { window.prompt('Copiá el alias:', b.getAttribute('data-copiar')); });
     else window.prompt('Copiá el alias:', b.getAttribute('data-copiar'));
@@ -163,11 +175,13 @@
       $('sesion').innerHTML = '<p style="margin-bottom:8px">Turnos libres. Tocá uno y te lo confirmamos por WhatsApp.</p>' + l.map(function (x) {
         var nom = new Date(x.f + 'T12:00:00').toLocaleDateString('es-AR', { weekday: 'long' });
         return '<div class="se__dia"><b>' + nom.charAt(0).toUpperCase() + nom.slice(1) + ' ' + corta(x.f) + '</b>' + x.t.map(function (t) {
-          return '<a class="se__t" target="_blank" rel="noopener" href="' + esc(link('Quiero reservar el ' + nom + ' ' + corta(x.f) + ' de ' + h(t[0]) + ' a ' + h(t[1]) + ' h.')) + '">' + h(t[0]) + ' a ' + h(t[1]) + ' h</a>';
+          return '<a class="se__t" data-turno="' + esc(nom + ' ' + corta(x.f) + ' de ' + h(t[0]) + ' a ' + h(t[1])) + '" target="_blank" rel="noopener" href="' + esc(link('Quiero reservar el ' + nom + ' ' + corta(x.f) + ' de ' + h(t[0]) + ' a ' + h(t[1]) + ' h.')) + '">' + h(t[0]) + ' a ' + h(t[1]) + ' h</a>';
         }).join('') + '</div>';
       }).join('') + boton('Otra fecha', 'Quiero agendar una sesión. ¿Qué días tienen?');
     }).catch(function () { /* queda el botón de WhatsApp */ });
   }
+
+  $('sesion').addEventListener('click', function (e) { var a = e.target.closest('a'); if (a) hizo('sesion', { detalle: a.getAttribute('data-turno') || '' }); });
 
   /* ---------- admin: lo que escribieron y aprobaron los clientes ---------- */
   function novedades(sel) {
@@ -231,7 +245,8 @@
   $('vAdentro').addEventListener('click', function (e) {
     var bajar = e.target.closest('[data-bajar]'), b = bajar || e.target.closest('[data-oir]'); if (!b || !datos) return;
     var id = b.getAttribute(bajar ? 'data-bajar' : 'data-oir'), f = datos.archivos.filter(function (x) { return x.oir === id; })[0]; if (!f) return;
-    if (bajar) return window.PortalBajar(f, urlDe(f), bajar, NATIVE, BAJAR);
+    if (bajar) { hizo('bajo', { oir: f.oir, nombre: f.nombre }); return window.PortalBajar(f, urlDe(f), bajar, NATIVE, BAJAR); }
+    hizo('escucho', { oir: f.oir, nombre: f.nombre });
     var x = O.leer(f), tema = x.tema ? temaDe(f, x) : '';
     window.PortalEscuchar.tocar({ id: f.oir, url: urlDe(f), titulo: tema || x.titulo, info: tema ? x.titulo : f.carpeta, link: f.link, video: x.clase === 'video' });
     window.PortalNotas.mostrar({ id: f.id, oir: f.oir, nombre: f.nombre, aprobable: x.grupo === 'versiones' });
@@ -299,7 +314,8 @@
   function adentro(quien) {
     $('vEntrar').hidden = true; $('vAdentro').hidden = false; $('salir').hidden = false;
     window.PortalNotas.iniciar({ api: api, esc: esc, admin: quien.admin });
-    window.PortalAvisos.iniciar({ api: api, sesion: function () { return leer(K); }, vapid: vapid, nativo: NATIVE });
+    esAdmin = quien.admin; hizo('entro');
+    window.PortalAvisos.iniciar({ alActivar: function () { hizo('avisos'); }, api: api, sesion: function () { return leer(K); }, vapid: vapid, nativo: NATIVE });
     if (!quien.admin) return cargarDatos(quien);
     var sel = $('como');
     $('admin').hidden = false;
