@@ -413,7 +413,9 @@
     // nivel
     var db = 20 * Math.log10(rms + 1e-9);
     $('lvl').style.width = Math.max(0, Math.min(100, (db + 60) / 50 * 100)) + '%';
-    if (rms < noise) noise = rms; else noise += (rms - noise) * 0.004;
+    // el ruido de fondo se aprende rápido en silencio y muy lento mientras hay una nota: si no, una nota larga pasaba por ruido
+    var hayNota = lastMidi != null && performance.now() - lastValid < 1300;
+    if (rms < noise) noise = rms; else noise += (rms - noise) * (hayNota ? 0.00025 : 0.004);
     var sens = SENS[S.sens] || SENS.mid;
     if (performance.now() < mutedUntil) return null;
     if (rms < Math.max(sens[0], noise * 2.6)) return null;

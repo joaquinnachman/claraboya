@@ -127,8 +127,10 @@ public class ReproductorPlugin extends Plugin {
         String a = it.getAction();
         final ArrayList<Uri> uris = new ArrayList<>();
         try {
-            if (Intent.ACTION_VIEW.equals(a) && it.getData() != null && !"https".equals(it.getData().getScheme()) && !"http".equals(it.getData().getScheme())) {
-                uris.add(it.getData());
+            if (Intent.ACTION_VIEW.equals(a) && it.getData() != null) {
+                // solo archivos: los links (claraboya://cliente, la vuelta del portal) son de app.js
+                String sch = it.getData().getScheme();
+                if ("content".equals(sch) || "file".equals(sch)) uris.add(it.getData());
             } else if (Intent.ACTION_SEND.equals(a)) {
                 Parcelable p = it.getParcelableExtra(Intent.EXTRA_STREAM);
                 if (p instanceof Uri) uris.add((Uri) p);

@@ -473,7 +473,7 @@
   }
   function parar(descartar) {
     clearTimeout(arranque); clearInterval(clickTimer);
-    if (rec && rec.state !== 'inactive') { rec._descartar = !!descartar; durRec = (performance.now() - t0) / 1000; rec.stop(); }
+    if (rec && rec.state !== 'inactive') { rec._descartar = !!descartar; durRec = rec._dur = (performance.now() - t0) / 1000; rec.stop(); }
     else limpiar();
   }
   function limpiar() {
@@ -486,6 +486,9 @@
     return 'Idea del ' + d.getDate() + '/' + (d.getMonth() + 1) + ' · ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2);
   }
   function terminar() {
+    // si el micrófono se corta solo (auricular desconectado, llamada), nadie pasó por parar(): la duración se toma acá
+    var seCorto = rec && rec._dur == null;
+    if (seCorto) durRec = (performance.now() - t0) / 1000;
     var descartar = rec && rec._descartar, tipo = ((rec && rec.mimeType) || formato || 'audio/webm').split(';')[0];
     var blob = new Blob(chunks, { type: tipo });
     var conClick = S.click, bpmClick = S.bpm;
@@ -497,7 +500,10 @@
         capas: [{ id: 'c0', nombre: 'Toma 1', tipo: tipo, buf: buf, dur: durRec, vol: 1, mute: false, corrida: 0 }],
         tono: null, bpm: conClick ? bpmClick : null, bpmDe: conClick ? 'click' : null, letra: '', picos: null, analizada: false };
       ideas.push(idea); abierta = idea.id;
-      return guardar(idea).then(function () { persistir(); render(); return analizar(idea); });
+      return guardar(idea).then(function () {
+        if (seCorto) CB.toast('Se cortó el micrófono. Guardé lo que llegaste a grabar.');
+        persistir(); render(); return analizar(idea);
+      });
     }).catch(function () { CB.toast('No se pudo guardar la idea en ' + DONDE + '.', true); });
   }
 

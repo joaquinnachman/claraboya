@@ -40,9 +40,9 @@ export function textoLimpio(t) {
 export async function sumarNota(store, carpeta, archivo, d) {
   const texto = textoLimpio(d.texto), seg = Number.isFinite(d.seg) && d.seg >= 0 && d.seg < 36000 ? Math.floor(d.seg) : null;
   if (!texto) return { error: 'Escribí la nota.' };
+  const id = d.id || nuevoId();   // con `id` fijo (respuestas del estudio), repetir el envío pisa la misma nota
   const { blobs } = await store.list({ prefix: `nota/${carpeta}/` });
-  if (blobs.length >= MAX_NOTAS) return { error: 'Hay demasiadas notas. Borrá las que ya no sirven.' };
-  const id = nuevoId();
+  if (blobs.length >= MAX_NOTAS && !blobs.some((b) => b.key.endsWith('/' + id))) return { error: 'Hay demasiadas notas. Borrá las que ya no sirven.' };
   await store.setJSON(`nota/${carpeta}/${archivo}/${id}`, { t: Date.now(), seg, texto, de: d.de, quien: d.quien, nombre: String(d.nombre || '').slice(0, 200) });
   return { id, seg, texto };
 }

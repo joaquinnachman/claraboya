@@ -5,6 +5,9 @@ La versión vive en el archivo `VERSION`. Lo nuevo se anota en "Próxima versió
 
 ## Próxima versión
 - Portal de clientes (en preparación, todavía cerrado): comparar dos versiones en el mismo segundo y al mismo volumen, ver tu próxima sesión, la lista de lo que falta para publicar un tema y links para mostrárselo a alguien.
+- Afinador: las notas largas (violín, cello, voz) ya no se pierden a los pocos segundos: te sigue escuchando mientras la nota suena.
+- Grabador de ideas: si el micrófono se corta solo en medio de una toma (por ejemplo, se desconecta el auricular), guarda lo que llegaste a grabar.
+- Portal de clientes (en preparación, todavía cerrado): en la app de Android, al volver de entrar con Google o tocar una notificación, abre el portal y no el Reproductor. Las respuestas del estudio que fallan al mandarse se reintentan solas.
 
 ## 7.6.1 — 22/12/2026
 - Portal de clientes (en preparación, todavía cerrado): lo que hacen y piden los clientes le llega al estudio en un solo lugar.
