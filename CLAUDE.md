@@ -70,7 +70,7 @@ Dueño: Joaquín Nachman. Es la fuente única: de acá salen la web, la web inst
   Herramienta o acción nueva: sumarla también a las listas de `uso.mjs` y a los nombres de `web/uso/`.
   Los números se ven en `/uso/` (página escondida, sin clave por decisión de Joaquín, `noindex`, sin links, fuera de la APK y del sitemap).
 - Lugares libres (Estudio de la app): una tarea diaria lee el calendario, arma la lista de lo ocupado y corre `scripts/dispo.mjs`, que escribe solo lo libre
-  (7 días, sin domingos, de 9 a 21 h, huecos de 2 h o menos cuentan como ocupados) en `dispo.json` de la rama `dispo` (rama de datos: no se mergea, commits con `[skip ci]`).
+  (7 días, sin domingos, de 9 a 20 h, huecos de 2 h o menos cuentan como ocupados) en `dispo.json` de la rama `dispo` (rama de datos: no se mergea, commits con `[skip ci]`).
   La app lo lee de raw.githubusercontent.com, lo valida, guarda la última copia en `cbdev.dispo` y cada día abre WhatsApp con el mensaje para reservar (`CBUso('reservar')`).
   Turnos, días y vacaciones: se cargan en Oficina (pestaña «Horarios» de su planilla) y salen por `/api/portal/turnos` (`portal/horarios.mjs`), que usan `assets/turnos.js` y `scripts/dispo.mjs`. Lo escrito en esos archivos es solo por si no responde.
 - Portal de clientes (`web/cliente/` + `netlify/functions/portal/`): el cliente entra con Google y ve sus trabajos (nombre y etapa) y los archivos de su carpeta de Drive. Admin (`PORTAL_ADMINS`): «Ver el portal como» cada cliente, con avisos de lo que le falta.
