@@ -1,12 +1,43 @@
 /* Devoluciones: notas con el minuto sobre lo que está sonando, y aprobar una versión. Vive adentro de la barra para escuchar.
-   window.PortalNotas = { iniciar({ api, esc, quien }), cargar(cliente, como), mostrar(archivo), recibir(charla) } */
+   window.PortalNotas = { iniciar({ api, esc, quien }), cargar(cliente, como), mostrar(archivo), recibir(charla), archivos(lista) }
+   Las notas del cliente quedan sin mandar hasta que manda la ronda del tema: ahí salen todas juntas. */
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var api, esc, admin = false, como = null, turno = 0, archivo = null, escribiendo = null, C = { notas: {}, aprobadas: {} };
   function reloj(s) { return Math.floor(s / 60) + ':' + ('0' + Math.floor(s % 60)).slice(-2); }
   function dia(t) { return new Date(t).toLocaleDateString('es-AR', { day: 'numeric', month: 'short' }); }
-  var de = function (id) { return C.notas[id] || []; };
+  var de = function (id) { return C.notas[id] || []; }, porId = {};
+  // las notas sin mandar, por tema: { tema: { n, id } }
+  function pendientes() {
+    var r = {};
+    Object.keys(C.notas).forEach(function (id) { C.notas[id].forEach(function (n) { if (n.borrador) { (r[n.borrador] = r[n.borrador] || { n: 0, id: id }).n++; } }); });
+    return r;
+  }
+  function numero(tema) { var n = ((C.rondas || {})[tema] || 0) + 1; return n + (C.incluidas && n <= C.incluidas ? ' de ' + C.incluidas : ''); }
+  function pasada(tema) { return !!C.incluidas && ((C.rondas || {})[tema] || 0) >= C.incluidas; }
+  function pintarRondas() {
+    var p = admin ? {} : pendientes(), temas = Object.keys(p);
+    $('cajaRonda').hidden = !temas.length;
+    $('ronda').innerHTML = temas.map(function (t) {
+      return '<div class="lk__f"><span><b>' + esc(t) + '</b><small>' + p[t].n + (p[t].n === 1 ? ' nota' : ' notas') + ' · ronda ' + numero(t) + (pasada(t) ? ' (fuera de las incluidas: la charlamos)' : '') + '</small></span><button type="button" class="nt__b" data-ronda="' + esc(t) + '">Mandar</button></div>';
+    }).join('');
+    var t = archivo && archivo.tema, mias = t && p[t];
+    $('ntRonda').hidden = !mias;
+    if (mias) $('ntRondaT').textContent = (mias.n === 1 ? '1 nota sin mandar' : mias.n + ' notas sin mandar') + '. ' + (pasada(t) ? 'Ya usaste las ' + C.incluidas + ' rondas incluidas: mandala igual y lo charlamos.' : 'Sería la ronda ' + numero(t) + '.');
+  }
+  function mandarRonda(tema, b) {
+    if (b.getAttribute('data-seguro') !== '1') { b.setAttribute('data-seguro', '1'); b.textContent = '¿Están todas?'; setTimeout(function () { if (b.isConnected && !b.disabled) { b.removeAttribute('data-seguro'); b.textContent = 'Mandar'; } }, 4000); return; }
+    var p = pendientes()[tema], f = p && porId[p.id], este = turno; if (!f) return;
+    b.disabled = true;
+    api('ronda', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ oir: f.oir, nombre: f.nombre, tema: tema }) }).then(function (r) {
+      if (r.__status !== 200) throw new Error(r.error || 'No se pudo. Probá de nuevo.');
+      if (este === turno) { C = r; pintar(); }
+      b.disabled = false; b.removeAttribute('data-seguro'); b.textContent = 'Mandar';
+    }).catch(function (e) { b.disabled = false; b.removeAttribute('data-seguro'); b.textContent = 'Reintentar'; b.title = e.message; if (archivo) error(e); });
+  }
+  $('ronda').addEventListener('click', function (e) { var b = e.target.closest('[data-ronda]'); if (b) mandarRonda(b.getAttribute('data-ronda'), b); });
+  $('ntMandar').addEventListener('click', function () { if (archivo) mandarRonda(archivo.tema, this); });
 
   function chips() {
     document.querySelectorAll('[data-nf]').forEach(function (s) {
@@ -19,7 +50,7 @@
     $('rpMarcas').innerHTML = archivo && d ? de(archivo.id).filter(function (n) { return n.seg !== null && n.seg <= d; }).map(function (n) { return '<i' + (n.hecho ? ' data-h' : '') + ' style="left:' + (n.seg / d * 100).toFixed(2) + '%"></i>'; }).join('') : '';
   }
   function pintar() {
-    chips(); marcas(); window.PortalSalida.pintar(C);
+    chips(); marcas(); pintarRondas(); window.PortalSalida.pintar(C);
     if (!archivo) return;
     var l = de(archivo.id), ok = C.aprobadas[archivo.id];
     $('ntVer').textContent = l.length ? 'Notas (' + l.length + ')' : 'Notas';
@@ -32,13 +63,13 @@
     $('ntLista').innerHTML = l.map(function (n) {
       var mia = admin || n.de === 'cliente';
       return '<div class="nt__n"' + (n.hecho ? ' data-hecho' : '') + '>' + (n.seg === null ? '<span class="nt__t">General</span>' : '<button type="button" class="nt__t" data-ir="' + n.seg + '" aria-label="Ir al ' + reloj(n.seg) + '">' + reloj(n.seg) + '</button>') +
-        '<span class="nt__x"><span>' + esc(n.texto).replace(/\n/g, '<br>') + '</span><small>' + esc(n.quien) + ' · ' + dia(n.t) + (n.hecho ? ' · hecho' : '') + '</small><span class="nt__bs">' +
+        '<span class="nt__x"><span>' + esc(n.texto).replace(/\n/g, '<br>') + '</span><small>' + esc(n.quien) + ' · ' + dia(n.t) + (n.borrador ? ' · sin mandar' : n.hecho ? ' · hecho' : '') + '</small><span class="nt__bs">' +
         (admin ? '<button type="button" class="nt__b" data-hecho="' + (n.hecho ? '' : '1') + '" data-id="' + esc(n.id) + '">' + (n.hecho ? 'Reabrir' : 'Hecho') + '</button>' : '') +
         (mia ? '<button type="button" class="nt__b" data-borrar data-id="' + esc(n.id) + '">Borrar</button>' : '') + '</span></span></div>';
     }).join('') + (l.length > 1 ? '<button type="button" class="nt__b" data-copiar>Copiar todas</button>' : '');
   }
   function mandar(ruta, datos) {
-    datos.oir = archivo.oir; datos.nombre = archivo.nombre; if (como) datos.como = como;
+    datos.oir = archivo.oir; datos.nombre = archivo.nombre; datos.tema = archivo.tema; if (como) datos.como = como;
     var este = turno;
     return api(ruta, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) }).then(function (r) {
       if (r.__status !== 200) throw new Error(r.error || 'No se pudo. Probá de nuevo.');
@@ -89,13 +120,14 @@
   });
 
   window.PortalNotas = {
-    iniciar: function (o) { api = o.api; esc = o.esc; admin = !!o.admin; },
+    iniciar: function (o) { api = o.api; esc = o.esc; admin = !!o.admin; $('ntEnviar').textContent = admin ? 'Mandar' : 'Guardar nota'; },
     cargar: function (nombreComo) {
       como = nombreComo || null; C = { notas: {}, aprobadas: {} }; archivo = null; cerrar(); $('ntLista').hidden = true;
       var este = ++turno;
       return api('charla' + (como ? '?como=' + encodeURIComponent(como) : '')).then(function (r) { if (este === turno && r.__status === 200) { C = r; pintar(); } }).catch(function () { /* sin notas por ahora */ });
     },
     mostrar: function (a) { if (!archivo || archivo.id !== a.id) { archivo = a; cerrar(); $('ntLista').hidden = !de(a.id).length; } pintar(); },
+    archivos: function (l) { porId = {}; l.forEach(function (f) { if (f.oir) porId[f.id] = f; }); },
     recibir: function (r) { C = r; pintar(); },
     marcas: marcas
   };

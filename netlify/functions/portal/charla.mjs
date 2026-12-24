@@ -1,6 +1,6 @@
 /* Lo que se escribe en el portal: notas sobre un tema (con el minuto), mezclas aprobadas y avisos. Netlify Blobs «portal».
    Cada nota es una entrada aparte, así dos personas escribiendo a la vez no se pisan:
-     nota/CARPETA/ARCHIVO/ID   { t, seg, texto, de: 'cliente'|'estudio', quien, hecho, nombre }
+     nota/CARPETA/ARCHIVO/ID   { t, seg, texto, de: 'cliente'|'estudio', quien, hecho, nombre, tema, borrador, ronda }
      ok/CARPETA/ARCHIVO        { t, quien, nombre }
      aviso/PARA/ID             { t, titulo, texto, archivo, cliente }   PARA = la carpeta del cliente o «estudio»
      push/PERSONA/SUSCRIPCION  { email, sub }
@@ -16,19 +16,21 @@ const nuevoId = () => Date.now().toString(36) + '-' + crypto.randomBytes(4).toSt
 export const reloj = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 export const titulo = (nombre) => String(nombre || '').replace(/\.[a-z0-9]{2,5}$/i, '').replace(/^\d{4}-\d{1,2}-\d{1,2}[ _-]*/, '').trim().slice(0, 90);
 
-async function todos(store, prefijo) {
+export async function todos(store, prefijo) {
   const { blobs } = await store.list({ prefix: prefijo });
   const l = await Promise.all(blobs.map(async (b) => { const d = await store.get(b.key, { type: 'json' }); return d && { ...d, clave: b.key }; }));
   return l.filter(Boolean);
 }
 
 // `tildadas`: las notas marcadas como hechas en la app del estudio (mandan sobre lo guardado acá)
-export async function leerCharla(store, carpeta, tildadas) {
+// `estudio`: no ve las notas que el cliente todavía no mandó
+export async function leerCharla(store, carpeta, tildadas, estudio) {
   const [n, o, h] = await Promise.all([todos(store, `nota/${carpeta}/`), todos(store, `ok/${carpeta}/`), tildadas || null]);
   const notas = {}, aprobadas = {};
   for (const x of n.sort((a, b) => (a.seg ?? -1) - (b.seg ?? -1) || a.t - b.t)) {
+    if (estudio && x.borrador) continue;
     const [, , archivo, id] = x.clave.split('/');
-    (notas[archivo] = notas[archivo] || []).push({ id, t: x.t, seg: x.seg, texto: x.texto, de: x.de, quien: x.quien, hecho: h && id in h ? h[id] : !!x.hecho });
+    (notas[archivo] = notas[archivo] || []).push({ id, t: x.t, seg: x.seg, texto: x.texto, de: x.de, quien: x.quien, borrador: x.borrador ? x.tema : undefined, hecho: h && id in h ? h[id] : !!x.hecho });
   }
   for (const x of o) aprobadas[x.clave.split('/')[2]] = { t: x.t, quien: x.quien };
   return { notas, aprobadas };
@@ -43,7 +45,7 @@ export async function sumarNota(store, carpeta, archivo, d) {
   const id = d.id || nuevoId();   // con `id` fijo (respuestas del estudio), repetir el envío pisa la misma nota
   const { blobs } = await store.list({ prefix: `nota/${carpeta}/` });
   if (blobs.length >= MAX_NOTAS && !blobs.some((b) => b.key.endsWith('/' + id))) return { error: 'Hay demasiadas notas. Borrá las que ya no sirven.' };
-  await store.setJSON(`nota/${carpeta}/${archivo}/${id}`, { t: Date.now(), seg, texto, de: d.de, quien: d.quien, nombre: String(d.nombre || '').slice(0, 200) });
+  await store.setJSON(`nota/${carpeta}/${archivo}/${id}`, { t: Date.now(), seg, texto, de: d.de, quien: d.quien, nombre: String(d.nombre || '').slice(0, 200), ...(d.borrador ? { borrador: true, tema: d.tema } : {}) });
   return { id, seg, texto };
 }
 export async function cambiarNota(store, carpeta, archivo, id, { borrar, hecho, de }) {

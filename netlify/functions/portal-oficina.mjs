@@ -1,9 +1,10 @@
 /* Cada diez minutos: manda al portal las respuestas que el estudio escribió en su app (columna «Tu respuesta» de Pendientes),
-   sube lo que haya quedado en cola y recorta el registro de uso cuando se hace muy largo. */
+   sube lo que haya quedado en cola, una vez por hora revisa que se pueda leer la carpeta de cada cliente (pestaña «Estado») y recorta el registro de uso cuando se hace muy largo. */
 import crypto from 'node:crypto';
 import { getStore } from '@netlify/blobs';
 import { entorno, clientes } from './portal/portal.mjs';
-import { leerHoja, escribirHoja, borrarFilas } from './portal/google.mjs';
+import { limpiarTopes } from './consulta.mjs';
+import { leerHoja, escribirHoja, borrarFilas, hijos } from './portal/google.mjs';
 import { sumarNota, avisar, titulo } from './portal/charla.mjs';
 import { subirCola, fechaHora } from './portal/actividad.mjs';
 
@@ -40,6 +41,20 @@ export async function responder(store, E, lista) {
   return n;
 }
 
+// Qué le falta a cada cliente para que el portal le ande: lo muestra el panel de la app del estudio
+export async function revisar(E, lista) {
+  const ahora = fechaHora(), con = lista.filter((c) => c.carpeta).slice(0, 60);
+  const filas = await Promise.all(con.map(async (c) => {
+    try {
+      const l = await hijos(E.sa, c.carpeta);
+      // Drive contesta una lista vacía cuando la carpeta no está compartida con el portal
+      return [c.nombre, l.length ? 'Sí' : 'Vacía o sin compartir', l.some((f) => /spreadsheet/.test(f.mimeType)) ? 'Sí' : 'No', ahora];
+    } catch { return [c.nombre, 'Vacía o sin compartir', 'No', ahora]; }
+  }));
+  while (filas.length < 60) filas.push(['', '', '', '']);
+  await escribirHoja(E.sa, lista.ajustes.actividad, 'Estado!A2:D61', filas, 'update');
+}
+
 export default async () => {
   const E = entorno();
   if (!E.listo) return;
@@ -47,6 +62,7 @@ export default async () => {
   if (!hoja) return;
   const store = getStore({ name: 'portal', consistency: 'strong' });
   try { await subirCola(store, E, hoja); await responder(store, E, lista); } catch { console.error('portal-oficina: la planilla de actividad no respondió'); }
+  if (new Date().getUTCMinutes() < 10) { try { await revisar(E, lista); await limpiarTopes(store); } catch { /* en la próxima hora */ } }
   if (new Date().getUTCHours() === 7 && new Date().getUTCMinutes() < 10) {
     try { const uso = await leerHoja(E.sa, hoja, 'Uso!A1:A9000'); if (uso.length > 4000) await borrarFilas(E.sa, hoja, 'Uso', 1, uso.length - 3000); } catch { /* mañana */ }
   }

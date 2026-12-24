@@ -4,6 +4,9 @@ Una sola versión para todo: la web, las herramientas y las apps.
 La versión vive en el archivo `VERSION`. Lo nuevo se anota en "Próxima versión" y sale los lunes.
 
 ## Próxima versión
+- «Contanos tu proyecto»: unas preguntas cortas en la web y en la app (Estudio) para que nos cuentes qué querés grabar y te escribamos nosotros.
+- Los lugares libres para grabar usan los horarios que carga el estudio.
+- Portal de clientes (en preparación, todavía cerrado): las notas de un tema se mandan todas juntas, por rondas.
 - Portal de clientes (en preparación, todavía cerrado): comparar dos versiones en el mismo segundo y al mismo volumen, ver tu próxima sesión, la lista de lo que falta para publicar un tema y links para mostrárselo a alguien.
 - Afinador: las notas largas (violín, cello, voz) ya no se pierden a los pocos segundos: te sigue escuchando mientras la nota suena.
 - Grabador de ideas: si el micrófono se corta solo en medio de una toma (por ejemplo, se desconecta el auricular), guarda lo que llegaste a grabar.

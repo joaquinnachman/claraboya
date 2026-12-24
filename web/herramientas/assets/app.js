@@ -640,7 +640,7 @@
         .map(function (r) { return [('0' + Math.floor(r[0] / 60)).slice(-2) + ':' + ('0' + r[0] % 60).slice(-2), ('0' + Math.floor(r[1] / 60)).slice(-2) + ':' + ('0' + r[1] % 60).slice(-2)]; }) };
     });
     var T = window.CBTurnos, cierre = T && T.cierreDe(ahora.fecha);
-    if (T) dias = dias.filter(function (x) { return !T.cerrado(x.fecha); });
+    if (T) dias = dias.filter(function (x) { return !T.cerrado(x.fecha); }).map(function (x) { return { fecha: x.fecha, libre: T.recortar(x.libre) }; });
     if (cierre) {   // vacaciones: nada de turnos que no existen
       var hasta = Number(cierre[1].slice(8)) + '/' + Number(cierre[1].slice(5, 7));
       if (act) act.textContent = '';
@@ -676,13 +676,14 @@
     var guardada = null;
     try { guardada = dispoValida(JSON.parse(localStorage.getItem(DISPO_KEY) || 'null')); } catch (e) { guardada = null; }
     if (guardada) pintarDispo(box, guardada);
+    var conf = window.CBTurnos ? window.CBTurnos.conf() : Promise.resolve();
     box.addEventListener('click', function (e) { if (e.target.closest('[data-cb-reservar]') && window.CBUso) window.CBUso('reservar'); });
     if (!window.fetch || navigator.onLine === false) return;
     fetch(DISPO_URL, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); }).then(function (j) {
       var d = dispoValida(j);
       if (!d || (guardada && d.generado < guardada.generado)) return;
       try { localStorage.setItem(DISPO_KEY, JSON.stringify(j)); } catch (e) { /* sin lugar: se muestra igual */ }
-      pintarDispo(box, d);
+      return conf.then(function () { pintarDispo(box, d); });
     }).catch(function () { /* sin internet o sin datos: queda la última copia, o nada */ });
   }
   /* ---------- Estudio: cartel del portal de clientes (solo si el portal está abierto) ---------- */

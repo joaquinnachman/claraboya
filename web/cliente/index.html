@@ -158,6 +158,9 @@
   .nt__chip i{ display:inline-block; margin:5px 5px 0 0; padding:2px 8px; border-radius:99px; font:600 11px var(--body); background:rgba(217,120,122,.18); color:#EBA3A4; }
   .nt__chip i.nt__ok{ background:rgba(124,196,176,.18); color:var(--green); }
 
+  /* rondas */
+  .rp .nt__ronda[hidden]{ display:none; } .nt__ronda{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding-top:8px; border-top:1px solid var(--line); } .nt__ronda p{ flex:1 1 170px; margin:0; font-size:13px; line-height:1.4; color:var(--soft); }
+
   /* comparar, compartir y listo para salir */
   .cm__l{ display:flex; gap:7px; overflow-x:auto; padding:2px 0; scrollbar-width:thin; }
   .rp .cm__v{ flex:none; } .rp .cm__v[aria-pressed="true"]{ background:var(--rosa); color:#1F2426; border-color:transparent; } .cm__v[data-carga]{ animation:rpLate 1s ease-in-out infinite; }
@@ -243,6 +246,7 @@
       <a class="ct__aviso" id="ctAviso" href="#cajaCuenta" hidden></a>
     </div>
     <div class="pc__caja"><h2>Cómo vienen tus temas</h2><div id="temas"></div></div>
+    <div class="pc__caja" id="cajaRonda" hidden><h2>Notas sin mandar</h2><p>Cuando termines de escuchar, mandanos todas las de un tema juntas.</p><div class="rp__b" id="ronda"></div></div>
     <div class="pc__caja" id="cajaSalida" hidden><h2>Listo para salir</h2><p>Ya aprobaste el master. Esto es lo que queda para publicarlo:</p><div id="salida"></div></div>
     <div class="pc__caja" id="cajaCuenta" hidden><h2>Mi cuenta</h2><div id="cuenta"></div></div>
     <div class="pc__caja" id="cajaSesion"><h2>Pedir una sesión</h2><div id="sesion"></div></div>
@@ -292,6 +296,7 @@
   </form>
   <p class="nt__aviso" id="ntAviso" role="status" hidden></p>
   <div class="nt__lista" id="ntLista" hidden></div>
+  <div class="nt__ronda" id="ntRonda" hidden><p id="ntRondaT"></p><button type="button" class="nt__b nt__b--si" id="ntMandar">Mandar</button></div>
 </section>
 <script src="orden.js"></script>
 <script src="../herramientas/assets/turnos.js"></script>

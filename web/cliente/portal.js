@@ -165,7 +165,8 @@
     var f = new Date(p.fecha + 'T12:00:00'), hora = function (x) { return x.replace(/^0/, '').replace(/:00$/, ''); };
     c.innerHTML = '<small>Tu próxima sesión</small><b>' + esc(O.capital(f.toLocaleDateString('es-AR', { weekday: 'long' })) + ' ' + f.getDate() + ' de ' + f.toLocaleDateString('es-AR', { month: 'long' })) + '</b><span>de ' + esc(hora(p.desde)) + ' a ' + esc(hora(p.hasta)) + ' h</span>';
   }
-  function pintarSesion(d) {
+  function pintarSesion(d) { window.CBTurnos.conf().then(function () { if (datos === d) sesiones(d); }); }
+  function sesiones(d) {
     var T = window.CBTurnos, hoy = T.hoy(), cierre = T.cierreDe(hoy), hola = 'Hola! Soy ' + d.cliente + '. ';
     var link = function (msg) { return 'https://wa.me/5491168499750?text=' + encodeURIComponent(hola + msg); };
     var boton = function (t, msg) { return '<div class="pr__acc" style="margin-top:12px"><a href="' + esc(link(msg)) + '" target="_blank" rel="noopener">' + t + '</a></div>'; };
@@ -261,7 +262,7 @@
   // lo que acompaña a lo que está sonando: notas, versiones para comparar y link para compartir
   function suena(f, x, tema) {
     hizo('escucho', { oir: f.oir, nombre: f.nombre });
-    window.PortalNotas.mostrar({ id: f.id, oir: f.oir, nombre: f.nombre, aprobable: x.grupo === 'versiones' });
+    window.PortalNotas.mostrar({ id: f.id, oir: f.oir, nombre: f.nombre, tema: tema || x.titulo, aprobable: x.grupo === 'versiones' });
     window.PortalSalida.mostrar({ id: f.id, oir: f.oir, nombre: f.nombre, tema: tema || x.titulo });
     window.PortalComparar.mostrar({ id: f.oir }, listaComparar(f, tema));
   }
@@ -323,6 +324,7 @@
     $('temas').innerHTML = pintarTemas(d);
     pintarCuenta(d); pintarProxima(d); pintarSesion(d);
     window.PortalSalida.cliente(d.comoAdmin ? d.cliente : null, mastersDe(d));
+    window.PortalNotas.archivos(d.archivos);
     window.PortalNotas.cargar(d.comoAdmin ? d.cliente : null);
     $('archivos').innerHTML = pintarArchivos(d);
     var nuevos = d.archivos.filter(esNuevo).length;

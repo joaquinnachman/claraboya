@@ -64,6 +64,7 @@ export function leerAjustes(filas) {
     abierto: /^(s[ií]|x|ok|true)$/i.test(de(/^PORTAL ABIERTO/)),
     desde: num(de(/DESDE EL DIA/), 1), hasta: num(de(/HASTA EL DIA/), 10), minimo: num(de(/^SALDO CHICO/), 0),
     alias: de(/^ALIAS/).slice(0, 60), titular: de(/^A NOMBRE DE/).slice(0, 80), link: /^https:\/\/[^\s"'<>]+$/.test(link) ? link.slice(0, 300) : '',
+    rondas: Math.min(20, num(de(/^RONDAS/), 0)),
     actividad: act ? act[1] : ''
   };
 }

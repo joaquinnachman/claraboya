@@ -26,7 +26,9 @@ import { getStore } from '@netlify/blobs';
 import { verificarGoogle, leerHoja, archivosDe } from './google.mjs';
 import { armarProgreso } from './progreso.mjs';
 import { armarCuenta, leerAjustes } from './cuenta.mjs';
-import { anotar, pendiente, marcar, hechas, fechaHora } from './actividad.mjs';
+import { horarios } from './horarios.mjs';
+import { rondasDe, mandarRonda } from './rondas.mjs';
+import { anotar, anotarVarias, pendiente, marcar, hechas, fechaHora } from './actividad.mjs';
 import { crearLink, linksDe, cortarLink, abrirLink } from './links.mjs';
 import { salidasDe, cambiarSalida, comentar, temaLimpio } from './salida.mjs';
 import { darPermiso, leerPermiso, seEscucha } from './permiso.mjs';
@@ -34,7 +36,7 @@ import { clavesVapid } from './push.mjs';
 import { leerCharla, sumarNota, cambiarNota, aprobar, leerAvisos, avisar, notificar, suscribir, desuscribir, reloj, titulo } from './charla.mjs';
 
 const WEB = 'https://claraboyaestudio.netlify.app';
-const ORIGENES = new Set([WEB, 'https://localhost']);
+export const ORIGENES = new Set([WEB, 'https://localhost']);
 const DIAS_SESION = 30;
 
 export function entorno() {
@@ -188,6 +190,9 @@ export function crear(store, E = entorno()) {
         return json(req, { sesion: d.s });
       }
 
+      // turnos, días y cierres del estudio (públicos: los usa «Lugares libres» de la app)
+      if (ruta === 'turnos' && req.method === 'GET') return json(req, await horarios(E));
+
       // lo que ve quien abre un link compartido: no tiene sesión
       if (ruta === 'mostrar' && req.method === 'GET') {
         const lista = await clientes(E), d = await abrirLink(store, new URL(req.url).searchParams.get('l'), lista);
@@ -216,7 +221,7 @@ export function crear(store, E = entorno()) {
       if (ruta === 'charla') {
         const como = new URL(req.url).searchParams.get('como');
         const c = admin && como ? lista.find((x) => x.nombre === como) : propio;
-        return json(req, c && c.carpeta ? await charlaDe(store, E, lista, c) : { notas: {}, aprobadas: {}, salidas: {}, links: [] });
+        return json(req, c && c.carpeta ? await charlaDe(store, E, lista, c, admin) : { notas: {}, aprobadas: {}, salidas: {}, links: [] });
       }
       if (ruta === 'yo') {
         return json(req, {
@@ -271,9 +276,9 @@ async function hizo(req, d, { store, E, s, lista, admin, propio }) {
 }
 
 // Todo lo escrito sobre los temas de un cliente
-async function charlaDe(store, E, lista, c) {
-  const [charla, salidas, links] = await Promise.all([leerCharla(store, c.carpeta, hechas(E, lista.ajustes.actividad, c.carpeta)), salidasDe(store, c.carpeta), linksDe(store, c.carpeta)]);
-  return { ...charla, salidas, links };
+async function charlaDe(store, E, lista, c, admin) {
+  const [charla, salidas, links, rondas] = await Promise.all([leerCharla(store, c.carpeta, hechas(E, lista.ajustes.actividad, c.carpeta), admin), salidasDe(store, c.carpeta), linksDe(store, c.carpeta), rondasDe(store, c.carpeta)]);
+  return { ...charla, salidas, links, rondas, incluidas: lista.ajustes.rondas };
 }
 
 /* ---------- escribir (siempre sobre la carpeta de quien entró; el admin, sobre la del cliente que está mirando) ---------- */
@@ -291,7 +296,7 @@ async function escribir(req, ruta, { store, E, s, lista, admin, propio }) {
   if (!c || !c.carpeta) return json(req, { error: 'Falta la carpeta de ese cliente.' }, 404);
   if (ruta === 'link-cortar') {   // un link se corta aunque el archivo ya no esté
     if (!await cortarLink(store, c.carpeta, d.token)) return json(req, { error: 'Ese link ya no estaba.' }, 404);
-    return json(req, await charlaDe(store, E, lista, c));
+    return json(req, await charlaDe(store, E, lista, c, admin));
   }
   const archivo = leerPermiso(E.secreto, d.oir);   // prueba que ese archivo es de los que se le mostraron
   if (!archivo) return json(req, { error: 'Actualizá la página y probá de nuevo.' }, 400);
@@ -302,12 +307,18 @@ async function escribir(req, ruta, { store, E, s, lista, admin, propio }) {
 
   const hoja = lista.ajustes.actividad;
   if (ruta === 'nota') {
-    const n = await sumarNota(store, c.carpeta, archivo, { texto: d.texto, seg: d.seg, de, quien, nombre });
+    // la del cliente queda en borrador hasta que manda la ronda
+    const n = await sumarNota(store, c.carpeta, archivo, { texto: d.texto, seg: d.seg, de, quien, nombre, borrador: !admin, tema: temaLimpio(d.tema) || tema });
     if (n.error) return json(req, { error: n.error }, 400);
     const texto = (n.seg === null ? '' : reloj(n.seg) + ' · ') + n.texto;
     if (admin) await alCliente({ titulo: 'Claraboya te dejó una nota en ' + tema, texto, varios: (k) => k + ' notas nuevas' }, 'nota-' + archivo);
-    else await alEstudio({ titulo: c.nombre + ' · ' + tema, texto, varios: (k) => k + ' notas nuevas. La última: ' + texto }, 'nota-' + archivo);
-    if (!admin) await anotar(store, E, hoja, 'Pendientes', pendiente(n.id, c, quien, 'Nota', tema, n.seg === null ? '' : reloj(n.seg), n.texto, archivo, nombre));
+  } else if (ruta === 'ronda') {
+    if (admin) return json(req, { error: 'La ronda la manda el cliente.' }, 403);
+    const que = temaLimpio(d.tema) || tema, r = await mandarRonda(store, c.carpeta, que);
+    if (r.error) return json(req, { error: r.error }, 400);
+    const cual = r.n + (lista.ajustes.rondas && r.n <= lista.ajustes.rondas ? ' de ' + lista.ajustes.rondas : '');
+    await anotarVarias(store, E, hoja, 'Pendientes', r.notas.map((n) => pendiente(n.id, c, quien, 'Nota', que, n.seg === null ? '' : reloj(n.seg), n.texto, n.archivo, n.nombre, cual)));
+    await alEstudio({ titulo: `${c.nombre} mandó la ronda ${cual} de ${que}`, texto: r.notas.length === 1 ? r.notas[0].texto : r.notas.length + ' notas' }, 'ronda-' + archivo);
   } else if (ruta === 'nota-cambio') {
     if (!d.borrar && !admin) return json(req, { error: 'Eso lo marca el estudio.' }, 403);
     if (!await cambiarNota(store, c.carpeta, archivo, d.id, { borrar: !!d.borrar, hecho: !!d.hecho, de })) return json(req, { error: 'Esa nota ya no está.' }, 404);
@@ -320,7 +331,7 @@ async function escribir(req, ruta, { store, E, s, lista, admin, propio }) {
     const que = temaLimpio(d.tema) || tema, l = await crearLink(store, { carpeta: c.carpeta, archivo, titulo: que, artista: c.nombre, quien, admin, dias: Number(d.dias) });
     if (l.error) return json(req, { error: l.error }, 400);
     if (!admin) await anotar(store, E, hoja, 'Uso', [fechaHora(), c.nombre, quien, 'Compartió un tema', que]);
-    return json(req, { ...await charlaDe(store, E, lista, c), token: l.token });
+    return json(req, { ...await charlaDe(store, E, lista, c, admin), token: l.token });
   } else if (ruta === 'salida' || ruta === 'comentario') {
     const que = temaLimpio(d.tema);
     if (!que || !await store.get(`ok/${c.carpeta}/${archivo}`, { type: 'json' })) return json(req, { error: 'Primero aprobá el master de ese tema.' }, 400);
@@ -341,7 +352,7 @@ async function escribir(req, ruta, { store, E, s, lista, admin, propio }) {
       await anotar(store, E, hoja, 'Pendientes', pendiente(crypto.randomUUID(), c, quien, 'Dejó un comentario sobre', que, '', texto, '', nombre));
     }
   } else return json(req, { error: 'No existe.' }, 404);
-  return json(req, await charlaDe(store, E, lista, c));
+  return json(req, await charlaDe(store, E, lista, c, admin));
 }
 
 export default (req) => crear(getStore({ name: 'portal', consistency: 'strong' }))(req);
