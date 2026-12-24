@@ -8,11 +8,11 @@
    ocupado.json: { "desde": "2026-11-22", "ocupado": [["2026-11-23T17:00", "2026-11-23T23:00"], ["2026-11-28", "2026-11-29"]] }
    (hora de Argentina, sin zona; un día entero va como fecha sola y el final no se cuenta, como en Google Calendar)
 
-   Reglas: se miran 7 días desde `desde`, sin domingos, en el horario que se carga en la app del estudio (`/api/portal/turnos`; si no responde, de 9 a 20 h), sin los días de cierre, y los huecos de 2 h o menos cuentan como ocupados. */
+   Reglas: se miran 7 días desde `desde`, sin domingos, en el horario que se carga en la app del estudio (`/api/portal/turnos`; si no responde, de 9 a 21 h), sin los días de cierre, y los huecos de 2 h o menos cuentan como ocupados. */
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-export const DIAS = 7, ABRE = 9 * 60, CIERRA = 20 * 60, HUECO_MIN = 120;
+export const DIAS = 7, ABRE = 9 * 60, CIERRA = 21 * 60, HUECO_MIN = 120;
 
 const FECHA = /^\d{4}-\d{2}-\d{2}$/, MOMENTO = /^(\d{4}-\d{2}-\d{2})(?:T(\d{2}):(\d{2}))?$/;
 const hhmm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
@@ -34,7 +34,7 @@ export async function reglas() {
     const min = (h) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3));
     if (!r.ok || !d.turnos.length) throw new Error();
     return { abre: Math.min(...d.turnos.map((t) => min(t[0]))), cierra: Math.max(...d.turnos.map((t) => min(t[1]))), cierres: d.cierres, semana: d.dias };
-  } catch { console.error('Los horarios no respondieron: se usa de 9 a 20.'); return {}; }
+  } catch { console.error('Los horarios no respondieron: se usa de 9 a 21.'); return {}; }
 }
 
 export function calcular({ desde, ocupado }, generado = new Date(), { abre = ABRE, cierra = CIERRA, cierres = [], semana = [1, 2, 3, 4, 5, 6] } = {}) {
