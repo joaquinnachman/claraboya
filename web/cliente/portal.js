@@ -3,7 +3,7 @@
    Lo que ya se vio de cada cliente se recuerda para marcar «Nuevo». */
 (function () {
   'use strict';
-  var WEB = 'https://claraboyaestudio.netlify.app';
+  var WEB = '{{SITIO}}';
   var html = document.documentElement;
   var NATIVE = html.hasAttribute('data-native') || !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
   var API = (location.origin === WEB ? '' : WEB) + '/api/portal/';

@@ -136,7 +136,7 @@
   if (form) {
     form.addEventListener('input', update);
     form.addEventListener('change', update);
-    form.addEventListener('submit', function (e) { e.preventDefault(); window.open(send.href, '_blank', 'noopener'); });
+    form.addEventListener('submit', function (e) { e.preventDefault(); send.click(); });
     update();
   }
 })();

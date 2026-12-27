@@ -27,7 +27,8 @@ function minutos(s) {
 }
 function sumarDias(fecha, n) { const t = new Date(fecha + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); }
 
-const URL_TURNOS = 'https://claraboyaestudio.netlify.app/api/portal/turnos';
+import { SITIO } from '../sitio.mjs';
+const URL_TURNOS = SITIO + '/api/portal/turnos';
 export async function reglas() {
   try {
     const r = await fetch(URL_TURNOS, { signal: AbortSignal.timeout(10000) }), d = await r.json();

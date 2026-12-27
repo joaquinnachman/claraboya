@@ -1,5 +1,5 @@
 /* Contador anónimo de uso de las herramientas de Claraboya.
-   POST /api/uso  → anota que se abrió una herramienta (o que se tocó una acción), sin datos de nadie:
+   POST /api/uso  → anota que se abrió una herramienta o una página del estudio (o que se tocó una acción), sin datos de nadie:
                     ni IP, ni identificadores, ni cookies. Solo qué, desde qué plataforma y qué día.
    GET  /api/uso?mes=2026-11 → los totales del mes (los muestra la página escondida /uso/).
    Cada evento es una entrada vacía en Netlify Blobs cuyo nombre dice qué pasó
@@ -7,11 +7,15 @@
    (dos visitas a la vez no se pisan) y para contar alcanza con listar los nombres. */
 import { getStore } from '@netlify/blobs';
 
-const ORIGENES = new Set(['https://claraboyaestudio.netlify.app', 'https://localhost']);
+import { ORIGENES } from '../../sitio.mjs';
+
 export const HERRAMIENTAS = new Set(['inicio', 'estudio', 'herramientas', 'matriz-de-acordes', 'brujula-armonica', 'hoja-de-ruta',
   'rider-tecnico', 'armador-de-setlists', 'calentamiento-vocal', 'afinador', 'metronomo', 'buscador-de-bpm', 'piano',
   'grabador-de-ideas', 'entrenamiento-de-oido', 'cliente', 'reproductor', 'contanos']);
-export const ACCIONES = new Set(['grabala-chat', 'grabala-audio', 'reservar']);
+// páginas del estudio: se cuentan aparte, no son herramientas
+export const PAGINAS = new Set(['web-inicio', 'web-grabacion', 'web-mezcla-y-master', 'web-produccion', 'web-bajar']);
+export const ACCIONES = new Set(['grabala-chat', 'grabala-audio', 'reservar',
+  'wa-web-inicio', 'wa-web-grabacion', 'wa-web-mezcla-y-master', 'wa-web-produccion', 'wa-herramientas']);   // toques en WhatsApp, según de dónde
 export const PLATAFORMAS = new Set(['web', 'android', 'iphone', 'instalada']);
 
 function hoyAR(fecha = new Date()) {
@@ -28,6 +32,7 @@ export function validar(texto) {
   const pl = PLATAFORMAS.has(d.p) ? d.p : null;
   if (!pl) return null;
   if (d.e === 'abrir' && HERRAMIENTAS.has(d.h)) return { tipo: 'abrir', que: d.h, pl };
+  if (d.e === 'pagina' && PAGINAS.has(d.h)) return { tipo: 'pagina', que: d.h, pl };
   if (d.e === 'accion' && ACCIONES.has(d.a)) return { tipo: 'accion', que: d.a, pl };
   return null;
 }
@@ -39,9 +44,9 @@ export function clave(ev, fecha = new Date(), azar = Math.random) {
 
 // arma los totales a partir de los nombres de las entradas del mes
 export function totales(claves, mes) {
-  const t = { mes, abrir: {}, acciones: {}, plataformas: {}, dias: {}, total: 0 };
+  const t = { mes, paginas: {}, abrir: {}, acciones: {}, plataformas: {}, dias: {}, total: 0 };
   for (const k of claves) {
-    const m = /^(\d{4}-\d{2})\/(\d{2})\/(abrir|accion)\.([a-z-]+)\.([a-z]+)\.[a-z0-9]+$/.exec(k);
+    const m = /^(\d{4}-\d{2})\/(\d{2})\/(abrir|accion|pagina)\.([a-z-]+)\.([a-z]+)\.[a-z0-9]+$/.exec(k);
     if (!m || m[1] !== mes) continue;
     const [, , dia, tipo, que, pl] = m;
     if (tipo === 'abrir') {
@@ -51,7 +56,8 @@ export function totales(claves, mes) {
       t.dias[dia] = (t.dias[dia] || 0) + 1;
       t.total++;
     } else {
-      const a = t.acciones[que] || (t.acciones[que] = { total: 0 });
+      const grupo = tipo === 'pagina' ? t.paginas : t.acciones;
+      const a = grupo[que] || (grupo[que] = { total: 0 });
       a.total++; a[pl] = (a[pl] || 0) + 1;
     }
   }

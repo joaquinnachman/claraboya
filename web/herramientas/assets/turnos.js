@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var URL_DISPO = 'https://raw.githubusercontent.com/joaquinnachman/claraboya/dispo/dispo.json';
-  var URL_CONF = (location.protocol === 'https:' && location.hostname !== 'localhost' ? '' : 'https://claraboyaestudio.netlify.app') + '/api/portal/turnos', K = 'cbdev.turnos';
+  var URL_CONF = (location.protocol === 'https:' && location.hostname !== 'localhost' ? '' : '{{SITIO}}') + '/api/portal/turnos', K = 'cbdev.turnos';
   var C = { cierres: [['2026-12-21', '2027-01-11']], turnos: [['09:00', '12:00'], ['12:00', '15:00'], ['15:00', '18:00'], ['18:00', '21:00']], dias: [1, 2, 3, 4, 5, 6] };
   var HORA = /^([01]\d|2[0-4]):[0-5]\d$/, FECHA = /^\d{4}-\d{2}-\d{2}$/, espera = null;
   function valida(d) {

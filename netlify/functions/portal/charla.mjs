@@ -10,7 +10,7 @@ import crypto from 'node:crypto';
 import { mandar, suscripcionValida } from './push.mjs';
 
 const MAX_NOTAS = 400, MAX_AVISOS = 40, MAX_EQUIPOS = 6;
-const WEB = 'https://claraboyaestudio.netlify.app';
+import { SITIO as WEB } from '../../../sitio.mjs';
 const corto = (s) => crypto.createHash('sha256').update(String(s)).digest('base64url').slice(0, 24);
 const nuevoId = () => Date.now().toString(36) + '-' + crypto.randomBytes(4).toString('hex');
 export const reloj = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');

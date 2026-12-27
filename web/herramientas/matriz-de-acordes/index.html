@@ -6,7 +6,7 @@
 <script>!function(d,w){var s,a,L=location.search,q=/[?&]app=1(&|$)/.test(L),n=navigator,u=n.userAgent;try{s=w.sessionStorage;if(q||d.hasAttribute('data-app'))s.setItem('cbApp','1');if(/[?&]app=0(&|$)/.test(L))s.removeItem('cbApp')}catch(e){}a=d.hasAttribute('data-app')||q||!!w.Capacitor||!!(s&&s.getItem('cbApp')==='1');try{a=a||matchMedia('(display-mode: standalone)').matches||n.standalone===true}catch(e){}if(!a)return;d.setAttribute('data-app','');var v=document.querySelector('meta[name=viewport]');if(v){var c=v.content;if(c.indexOf('viewport-fit')<0)c+=', viewport-fit=cover';if(/iP(hone|ad|od)/.test(u)||/Mac/.test(u)&&n.maxTouchPoints>1)c+=', maximum-scale=1';v.content=c}var st=document.createElement('style');st.textContent='@view-transition{navigation:auto}';document.head.appendChild(st);function k(e,A){var t=s&&s.getItem('cbNav');if(!t&&A&&A.navigationType==='traverse'&&A.from&&A.entry&&A.entry.index<A.from.index)t='back';return t||'forward'}function z(t,y){if(t){t.types.add(y);[t.ready,t.finished,t.updateCallbackDone].forEach(function(p){p&&p.catch(function(){})})}}w.addEventListener('pageswap',function(e){z(e.viewTransition,k(e,e.activation))});w.addEventListener('pagereveal',function(e){z(e.viewTransition,k(e,w.navigation&&navigation.activation));try{s.removeItem('cbNav')}catch(x){}})}(document.documentElement,window)</script>
 <title>Matriz de acordes · Herramientas de producción | Claraboya Estudio</title>
 <meta name="description" content="Matriz de acordes para componer: acordes de cada tonalidad y modo, sugerencias por sección, tensiones, dominantes secundarias, diagramas de guitarra y piano, letra y exportación. Gratis, de Claraboya Estudio.">
-<link rel="canonical" href="https://claraboyaestudio.netlify.app/herramientas/matriz-de-acordes/">
+<link rel="canonical" href="{{SITIO}}/herramientas/matriz-de-acordes/">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#1F2426">
 <meta property="og:type" content="website">
@@ -14,8 +14,8 @@
 <meta property="og:site_name" content="Claraboya Estudio">
 <meta property="og:title" content="Matriz de acordes · Herramientas de producción | Claraboya Estudio">
 <meta property="og:description" content="Matriz de acordes para componer: acordes de cada tonalidad y modo, sugerencias por sección, tensiones, dominantes secundarias, diagramas de guitarra y piano, letra y exportación. Gratis, de Claraboya Estudio.">
-<meta property="og:url" content="https://claraboyaestudio.netlify.app/herramientas/matriz-de-acordes/">
-<meta property="og:image" content="https://claraboyaestudio.netlify.app/img/og.jpg">
+<meta property="og:url" content="{{SITIO}}/herramientas/matriz-de-acordes/">
+<meta property="og:image" content="{{SITIO}}/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../../favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="../../img/icon-32.png">
@@ -36,7 +36,7 @@
     --border-strong: rgba(242,242,242,0.24);
     --text: var(--paper);
     --text-dim: var(--soft);
-    --text-faint: rgba(242,242,242,0.52);
+    --text-faint: rgba(242,242,242,0.64);
     --accent: var(--rosa);
     --accent-soft: rgba(217,120,122,0.16);
     --accent-strong: var(--bordo-3);
@@ -75,10 +75,11 @@
   .app--matriz-de-acordes .chordmatrix{ min-width:0; overflow-wrap:anywhere; }
   .app--matriz-de-acordes .cm-toolbar .cm-btn, .app--matriz-de-acordes .cm-add-section-row .cm-btn{ max-width:100%; }
   .app--matriz-de-acordes{ overflow-x: clip; }
+  .matriz-root:has(> .empty-note){ min-height:100vh; }   /* lugar reservado mientras arma la matriz: que no salte la página */
   .app--matriz-de-acordes .cm-chord-tooltip{ visibility:hidden; }
   .app--matriz-de-acordes .cm-chord-hover:hover .cm-chord-tooltip{ visibility:visible; }
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Matriz de acordes — Claraboya Estudio", "url": "https://claraboyaestudio.netlify.app/herramientas/matriz-de-acordes/", "description": "Matriz de acordes para componer: acordes de cada tonalidad y modo, sugerencias por sección, tensiones, dominantes secundarias, diagramas de guitarra y piano, letra y exportación. Gratis, de Claraboya Estudio.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Web", "inLanguage": "es-AR", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "ARS"}, "publisher": {"@id": "https://claraboyaestudio.netlify.app/#estudio", "@type": "LocalBusiness", "name": "Claraboya Estudio", "url": "https://claraboyaestudio.netlify.app/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Matriz de acordes — Claraboya Estudio", "url": "{{SITIO}}/herramientas/matriz-de-acordes/", "description": "Matriz de acordes para componer: acordes de cada tonalidad y modo, sugerencias por sección, tensiones, dominantes secundarias, diagramas de guitarra y piano, letra y exportación. Gratis, de Claraboya Estudio.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Web", "inLanguage": "es-AR", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "ARS"}, "publisher": {"@id": "{{SITIO}}/#estudio", "@type": "LocalBusiness", "name": "Claraboya Estudio", "url": "{{SITIO}}/"}}</script>
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -170,6 +171,8 @@
       <a href="https://www.instagram.com/claraboya.estudio" target="_blank" rel="noopener">Instagram</a>
       <a href="https://linktr.ee/claraboyaestudio" target="_blank" rel="noopener">Linktree</a>
       <a href="https://cafecito.app/claraboyaestudio" target="_blank" rel="noopener">Invitanos un cafecito</a>
+      <a href="../../privacidad/">Privacidad</a>
+      <a href="../../terminos/">Términos</a>
     </nav>
   </div>
 </footer>
@@ -2874,6 +2877,7 @@ function ChordMatrix() {
     className: "cm-field"
   }, React.createElement("label", null, "Modo"), React.createElement("select", {
     className: "cm-select",
+    "aria-label": "Modo",
     value: modeKey,
     onChange: e => setModeKey(e.target.value)
   }, MODES.map(m => React.createElement("option", {
@@ -2952,6 +2956,7 @@ function ChordMatrix() {
     className: "cm-section-toolbar"
   }, React.createElement("select", {
     className: "cm-select",
+    "aria-label": "Tipo de sección",
     value: activeSection.type,
     onChange: e => changeSectionType(activeSectionId, e.target.value)
   }, SECTION_TYPES.map(t => React.createElement("option", {
@@ -2986,6 +2991,7 @@ function ChordMatrix() {
     className: "cm-add-section-row"
   }, React.createElement("select", {
     className: "cm-select",
+    "aria-label": "Tipo de la sección nueva",
     value: newSectionType,
     onChange: e => setNewSectionType(e.target.value)
   }, SECTION_TYPES.map(t => React.createElement("option", {
@@ -3246,6 +3252,7 @@ function ChordMatrix() {
       width: "100%",
       marginBottom: 12
     },
+    "aria-label": "Género",
     value: selectedGenre,
     onChange: e => setSelectedGenre(e.target.value)
   }, React.createElement("option", {

@@ -24,6 +24,7 @@
 import crypto from 'node:crypto';
 import { getStore } from '@netlify/blobs';
 import { verificarGoogle, leerHoja, archivosDe } from './google.mjs';
+import { ORIGENES } from '../../../sitio.mjs';
 import { armarProgreso } from './progreso.mjs';
 import { armarCuenta, leerAjustes } from './cuenta.mjs';
 import { horarios } from './horarios.mjs';
@@ -35,8 +36,7 @@ import { darPermiso, leerPermiso, seEscucha } from './permiso.mjs';
 import { clavesVapid } from './push.mjs';
 import { leerCharla, sumarNota, cambiarNota, aprobar, leerAvisos, avisar, notificar, suscribir, desuscribir, reloj, titulo } from './charla.mjs';
 
-const WEB = 'https://claraboyaestudio.netlify.app';
-export const ORIGENES = new Set([WEB, 'https://localhost']);
+export { ORIGENES };
 const DIAS_SESION = 30;
 
 export function entorno() {

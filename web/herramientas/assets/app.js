@@ -13,7 +13,7 @@
   var COMMIT = '{{COMMIT}}';
   var BUILT = '{{BUILD_TIME}}';
   var REPO = 'joaquinnachman/claraboya';
-  var WEB = 'https://claraboyaestudio.netlify.app';
+  var WEB = '{{SITIO}}';
   var cap = window.Capacitor;
   var NATIVE = html.hasAttribute('data-native') || !!(cap && cap.isNativePlatform && cap.isNativePlatform());
   var nativo = window.ClaraboyaNativo || null;
@@ -690,7 +690,7 @@
   function initPortal() {
     var box = document.querySelector('[data-cb-portal]');
     if (!box || !window.fetch) return;
-    var base = (location.origin === 'https://claraboyaestudio.netlify.app' ? '' : 'https://claraboyaestudio.netlify.app') + '/api/portal/';
+    var base = (location.origin === '{{SITIO}}' ? '' : '{{SITIO}}') + '/api/portal/';
     var sesion = null; try { sesion = localStorage.getItem('cbdev.portal'); } catch (e) { /* nada */ }
     fetch(base + 'estado', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (e) {
       if (!e || !(e.listo || (e.configurado && sesion))) return;   // cerrado: solo lo ve quien ya entró (admin)

@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="es-AR">
+<html lang="es-AR" data-pagina="web-bajar">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{if(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||window.Capacitor)location.replace('/app/')}catch(e){}</script>
 <title>Bajá la app de Claraboya · Herramientas gratis para músicos</title>
 <meta name="description" content="La app de Claraboya Estudio: afinador, metrónomo, piano, armador de setlists, rider técnico y más herramientas gratis para músicos. Para Android y iPhone, anda sin internet.">
-<link rel="canonical" href="https://claraboyaestudio.netlify.app/bajar/">
+<link rel="canonical" href="{{SITIO}}/bajar/">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#000000">
 <meta property="og:type" content="website">
@@ -14,8 +14,8 @@
 <meta property="og:site_name" content="Claraboya Estudio">
 <meta property="og:title" content="La app de Claraboya · Herramientas gratis para músicos">
 <meta property="og:description" content="Afinador, metrónomo, piano, setlists, rider y más. Para Android y iPhone, anda sin internet.">
-<meta property="og:url" content="https://claraboyaestudio.netlify.app/bajar/">
-<meta property="og:image" content="https://claraboyaestudio.netlify.app/img/og.jpg">
+<meta property="og:url" content="{{SITIO}}/bajar/">
+<meta property="og:image" content="{{SITIO}}/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="../img/icon-32.png">
@@ -95,7 +95,7 @@
   <section class="bj__card" data-os="compu" hidden>
     <h2>Desde el celular</h2>
     <p class="bj__lead">Abrí esta dirección en tu teléfono, Android o iPhone:</p>
-    <p class="bj__url">claraboyaestudio.netlify.app/bajar</p>
+    <p class="bj__url">{{SITIO_CORTO}}/bajar</p>
     <a class="bj__alt" href="../herramientas/">Usar las herramientas en la compu</a>
   </section>
 
@@ -129,5 +129,6 @@
   });
 })();
 </script>
+<script src="../contar.js" defer></script>
 </body>
 </html>

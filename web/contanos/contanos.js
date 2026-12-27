@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); }, f = $('f'), t0 = Date.now();
-  var NATIVA = document.documentElement.hasAttribute('data-native'), API = (NATIVA ? 'https://claraboyaestudio.netlify.app' : '') + '/api/consulta';
+  var NATIVA = document.documentElement.hasAttribute('data-native'), API = (NATIVA ? '{{SITIO}}' : '') + '/api/consulta';
   var de = (/[?&]de=(pauta|ig)\b/.exec(location.search) || [])[1] || (document.documentElement.hasAttribute('data-app') ? 'app' : 'web');
   function mal(t, campo) { $('mal').textContent = t; $('mal').hidden = !t; if (campo) (campo.length ? campo[0] : campo).focus(); }
   f.addEventListener('submit', function (e) {

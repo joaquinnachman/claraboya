@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var WEB = 'https://claraboyaestudio.netlify.app';
+  var WEB = '{{SITIO}}';
   var api, esc, admin = false, como = null, archivo = null, masters = [], C = { salidas: {}, links: [], aprobadas: {} };
   var PASOS = [['portada', 'Portada', 'Cuadrada, de 3000 × 3000 píxeles, en JPG o PNG.'], ['creditos', 'Créditos', 'Quién compuso, tocó, grabó, mezcló y masterizó.'], ['distribuidora', 'Distribuidora', 'El master y la portada subidos a la que uses para llegar a Spotify y las demás.']];
   function dia(t) { return new Date(t).toLocaleDateString('es-AR', { day: 'numeric', month: 'long' }); }

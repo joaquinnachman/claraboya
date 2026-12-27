@@ -1,67 +1,79 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://claraboyaestudio.netlify.app/</loc>
-    <lastmod>2026-10-27</lastmod>
+    <loc>{{SITIO}}/</loc>
+    <lastmod>2027-01-04</lastmod>
   </url>
   <url>
-    <loc>https://claraboyaestudio.netlify.app/contanos/</loc>
+    <loc>{{SITIO}}/contanos/</loc>
     <lastmod>2026-12-24</lastmod>
   </url>
   <url>
-    <loc>https://claraboyaestudio.netlify.app/herramientas/</loc>
+    <loc>{{SITIO}}/herramientas/</loc>
     <lastmod>2026-10-27</lastmod>
   </url>
   <url>
-    <loc>https://claraboyaestudio.netlify.app/herramientas/matriz-de-acordes/</loc>
+    <loc>{{SITIO}}/herramientas/matriz-de-acordes/</loc>
     <lastmod>2026-09-28</lastmod>
   </url>
   <url>
-    <loc>https://claraboyaestudio.netlify.app/herramientas/brujula-armonica/</loc>
+    <loc>{{SITIO}}/herramientas/brujula-armonica/</loc>
     <lastmod>2026-09-28</lastmod>
   </url>
   <url>
-    <loc>https://claraboyaestudio.netlify.app/herramientas/hoja-de-ruta/</loc>
+    <loc>{{SITIO}}/herramientas/hoja-de-ruta/</loc>
     <lastmod>2026-09-28</lastmod>
   </url>
   <url>
-    <loc>https://claraboyaestudio.netlify.app/herramientas/rider-tecnico/</loc>
+    <loc>{{SITIO}}/herramientas/rider-tecnico/</loc>
     <lastmod>2026-09-28</lastmod>
   </url>
   <url>
-    <loc>https://claraboyaestudio.netlify.app/herramientas/armador-de-setlists/</loc>
+    <loc>{{SITIO}}/herramientas/armador-de-setlists/</loc>
     <lastmod>2026-09-28</lastmod>
   </url>
   <url>
-    <loc>https://claraboyaestudio.netlify.app/herramientas/calentamiento-vocal/</loc>
+    <loc>{{SITIO}}/herramientas/calentamiento-vocal/</loc>
     <lastmod>2026-09-28</lastmod>
   </url>
   <url>
-    <loc>https://claraboyaestudio.netlify.app/herramientas/afinador/</loc>
+    <loc>{{SITIO}}/herramientas/afinador/</loc>
     <lastmod>2026-10-27</lastmod>
   </url>
   <url>
-    <loc>https://claraboyaestudio.netlify.app/herramientas/metronomo/</loc>
+    <loc>{{SITIO}}/herramientas/metronomo/</loc>
     <lastmod>2026-10-27</lastmod>
   </url>
   <url>
-    <loc>https://claraboyaestudio.netlify.app/herramientas/buscador-de-bpm/</loc>
+    <loc>{{SITIO}}/herramientas/buscador-de-bpm/</loc>
     <lastmod>2026-10-27</lastmod>
   </url>
   <url>
-    <loc>https://claraboyaestudio.netlify.app/herramientas/piano/</loc>
+    <loc>{{SITIO}}/herramientas/piano/</loc>
     <lastmod>2026-11-07</lastmod>
   </url>
   <url>
-    <loc>https://claraboyaestudio.netlify.app/herramientas/grabador-de-ideas/</loc>
+    <loc>{{SITIO}}/herramientas/grabador-de-ideas/</loc>
     <lastmod>2026-11-22</lastmod>
   </url>
   <url>
-    <loc>https://claraboyaestudio.netlify.app/herramientas/entrenamiento-de-oido/</loc>
+    <loc>{{SITIO}}/herramientas/entrenamiento-de-oido/</loc>
     <lastmod>2026-11-22</lastmod>
   </url>
   <url>
-    <loc>https://claraboyaestudio.netlify.app/herramientas/reproductor/</loc>
+    <loc>{{SITIO}}/herramientas/reproductor/</loc>
     <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>{{SITIO}}/bajar/</loc>
+    <lastmod>2027-01-04</lastmod>
+  </url>
+  <url>
+    <loc>{{SITIO}}/privacidad/</loc>
+    <lastmod>2027-01-04</lastmod>
+  </url>
+  <url>
+    <loc>{{SITIO}}/terminos/</loc>
+    <lastmod>2027-01-04</lastmod>
   </url>
 </urlset>

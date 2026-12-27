@@ -11,7 +11,7 @@
   --ink-3: #2F3639;
   --paper: #F2F2F2;
   --soft: rgba(242, 242, 242, 0.72);
-  --faint: rgba(242, 242, 242, 0.5);
+  --faint: rgba(242, 242, 242, 0.64);
   --line: rgba(242, 242, 242, 0.12);
   --bordo: #551112;
   --bordo-2: #6E1618;
@@ -557,7 +557,7 @@ button { font: inherit; color: inherit; }
 .footer { padding: 22px 0 84px; color: var(--faint); font-size: .85rem; }
 .footer__inner { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
 .footer__inner img { width: 28px; }
-.footer__links { display: flex; gap: 18px; margin-left: auto; }
+.footer__links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-left: auto; }
 .footer__links a { color: var(--soft); text-underline-offset: 4px; }
 .footer__links a:hover { color: var(--paper); }
 @media (max-width: 560px) { .footer__links { margin-left: 0; width: 100%; } }
@@ -683,4 +683,4 @@ button { font: inherit; color: inherit; }
   .cinta__track { animation: none; }
   .cinta { overflow-x: auto; }
 }
-.footer .ver { opacity: 0.6; font-variant-numeric: tabular-nums; }
+.footer .ver { font-variant-numeric: tabular-nums; }

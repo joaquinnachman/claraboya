@@ -9,6 +9,7 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { SITIO, ANTERIORES } from '../sitio.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'web');
@@ -71,6 +72,9 @@ const grab = await latestRelease('joaquinnachman/claraboyagrab', 'ClaraboyaGrab-
 // 3. reemplazos en archivos de texto
 const files = await walk(OUT);
 const values = {
+  '{{SITIO}}': SITIO,
+  '{{SITIO_CORTO}}': SITIO.replace(/^https:\/\//, ''),
+  "'{{ANTERIORES}}'": JSON.stringify(ANTERIORES),
   '{{VERSION}}': VERSION,
   '{{COMMIT}}': COMMIT,
   '{{BUILD_TIME}}': new Date().toISOString(),
@@ -92,6 +96,21 @@ for (const file of files) {
     if (text.includes(key)) { text = text.split(key).join(val); changed = true; }
   }
   if (changed) await fs.writeFile(file, text);
+}
+
+// 3b. si la web cambió de dirección, las páginas del estudio mandan a la nueva (301). Las herramientas no: ahí la gente
+//     puede tener cosas guardadas en ese navegador, así que tools.js avisa y ofrece bajar una copia. /api y /descargas
+//     siguen andando en la dirección vieja porque las usan las apps ya instaladas.
+if (ANTERIORES.length) {
+  const mudadas = [];
+  for (const f of (await walk(OUT)).filter(f => path.basename(f) === 'index.html')) {
+    const ruta = '/' + path.relative(OUT, path.dirname(f)).split(path.sep).join('/');
+    if (/^\/(herramientas|app|cliente|escuchar|uso)(\/|$)/.test(ruta)) continue;
+    mudadas.push(ruta === '/' ? '/' : ruta + '/');
+  }
+  const reglas = ANTERIORES.flatMap(v => mudadas.map(r => `${v}${r}  ${SITIO}${r}  301!`));
+  const archivo = path.join(OUT, '_redirects');
+  await fs.writeFile(archivo, reglas.join('\n') + '\n' + await fs.readFile(archivo, 'utf8'));
 }
 
 // 4. service worker: qué se guarda para usar sin internet

@@ -4,7 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>!function(d,w){var s,a,L=location.search,q=/[?&]app=1(&|$)/.test(L),n=navigator,u=n.userAgent;try{s=w.sessionStorage;if(q||d.hasAttribute('data-app'))s.setItem('cbApp','1');if(/[?&]app=0(&|$)/.test(L))s.removeItem('cbApp')}catch(e){}a=d.hasAttribute('data-app')||q||!!w.Capacitor||!!(s&&s.getItem('cbApp')==='1');try{a=a||matchMedia('(display-mode: standalone)').matches||n.standalone===true}catch(e){}if(!a)return;d.setAttribute('data-app','');var v=document.querySelector('meta[name=viewport]');if(v){var c=v.content;if(c.indexOf('viewport-fit')<0)c+=', viewport-fit=cover';if(/iP(hone|ad|od)/.test(u)||/Mac/.test(u)&&n.maxTouchPoints>1)c+=', maximum-scale=1';v.content=c}var st=document.createElement('style');st.textContent='@view-transition{navigation:auto}';document.head.appendChild(st);function k(e,A){var t=s&&s.getItem('cbNav');if(!t&&A&&A.navigationType==='traverse'&&A.from&&A.entry&&A.entry.index<A.from.index)t='back';return t||'forward'}function z(t,y){if(t){t.types.add(y);[t.ready,t.finished,t.updateCallbackDone].forEach(function(p){p&&p.catch(function(){})})}}w.addEventListener('pageswap',function(e){z(e.viewTransition,k(e,e.activation))});w.addEventListener('pagereveal',function(e){z(e.viewTransition,k(e,w.navigation&&navigation.activation));try{s.removeItem('cbNav')}catch(x){}})}(document.documentElement,window)</script>
-<title>Privacidad y uso del portal · Claraboya</title>
+<title>Privacidad · Claraboya Estudio</title>
+<meta name="description" content="Qué datos usan la web, la app, las herramientas y el portal de clientes de Claraboya Estudio, para qué y cómo pedir que los borremos.">
+<link rel="canonical" href="{{SITIO}}/privacidad/">
 <meta name="theme-color" content="#1F2426">
 <link rel="icon" type="image/png" sizes="32x32" href="../img/icon-32.png">
 <link rel="stylesheet" href="../herramientas/assets/tools.css">
@@ -19,13 +21,20 @@
 </head>
 <body data-app-title="Privacidad">
 <main class="lg">
-  <h1>Privacidad y uso</h1>
-  <p>Vale para el portal de clientes y el formulario «Contanos tu proyecto» de Claraboya Estudio (Vicente López, Buenos Aires) en la web y en la app. Las herramientas para músicos no piden datos: lo que guardan queda en tu teléfono.</p>
+  <p><a href="../">← Claraboya Estudio</a></p>
+  <h1>Privacidad</h1>
+  <p>Vale para la web, la app, las herramientas para músicos, el formulario «Contanos tu proyecto» y el portal de clientes de Claraboya Estudio (Vicente López, Buenos Aires).</p>
+
+  <h2>La web y las herramientas</h2>
+  <p>Las herramientas no piden cuenta ni datos personales. Lo que cargás o grabás <b>queda en tu teléfono o navegador</b>: no nos llega, salvo que decidas mandárnoslo. Si borrás los datos del navegador se pierde, así que bajate una copia de lo que te importe.</p>
+  <p><b>Micrófono:</b> lo usan el Afinador, el Grabador de ideas y Entrenamiento de oído, solo si les das permiso. El sonido se procesa en tu teléfono y no se manda a ningún lado.</p>
+  <p><b>Contador anónimo:</b> contamos cuántas veces se abre cada página o herramienta, desde qué tipo de aparato (web, Android o iPhone) y cuántas veces se toca WhatsApp. No guardamos quién fue, ni su dirección de internet, y no usamos cookies para eso. En la app lo apagás en Estudio → «Mandar estadísticas anónimas».</p>
+  <p><b>Servicios de otros:</b> las tapas de los discos y videos vienen de Spotify y YouTube, y sus reproductores se cargan cuando los tocás. El buscador de BPM y el de canciones de los setlists consultan a Deezer y a iTunes con lo que escribís. El portal usa el botón de Google para entrar. WhatsApp se abre cuando tocás el botón. Las páginas están alojadas en Netlify, y las apps se bajan de GitHub. Como en cualquier sitio, esos servicios reciben tu dirección de internet y tienen sus propias políticas.</p>
 
   <h2>«Contanos tu proyecto»</h2>
   <p>Si completás ese formulario guardamos <b>lo que escribís ahí: tu nombre, tu WhatsApp o mail y lo que nos contás del proyecto</b>. Lo ve solo el estudio y lo usamos para responderte. No hace falta tener cuenta. Para frenar robots contamos cuántas veces se manda por día desde una misma conexión, sin guardar tu dirección. Si querés que lo borremos, escribinos.</p>
 
-  <h2>Qué datos usamos</h2>
+  <h2>El portal de clientes</h2>
   <p>Cuando entrás con Google recibimos <b>tu mail y tu nombre</b>. No recibimos tu contraseña ni nada de tu cuenta de Google más allá de eso.</p>
   <p>Con tu mail buscamos tus trabajos en nuestra planilla interna y la carpeta de Drive que ya compartimos con vos, y te mostramos <b>el nombre de cada tema, en qué etapa está, tus archivos y tu estado de cuenta</b> (las sesiones y los pagos que anotamos). Los pagos no se hacen acá adentro: el portal no te pide tarjetas ni datos bancarios.</p>
   <p>Cuando escuchás o bajás un tema, el sonido llega desde esa carpeta de Drive pasando por nuestro servidor, sin que quede guardado ahí.</p>
@@ -39,14 +48,17 @@
   <h2>Qué no hacemos</h2>
   <p>No vendemos ni compartimos tus datos, no mostramos publicidad y no usamos tus archivos para otra cosa que tu trabajo con nosotros. No guardamos tu ubicación, fotos ni contactos.</p>
 
-  <h2>Quién puede entrar</h2>
+  <h2>Quién puede entrar al portal</h2>
   <p>Solo los clientes que habilitamos, con el mail que nos pasaron, y cada uno ve únicamente lo suyo. Si compartís tu cuenta, la otra persona va a ver lo mismo que vos. Podemos pausar un acceso si se usa para otra cosa que no sea seguir tu trabajo con el estudio.</p>
 
   <h2>Cuánto tiempo y cómo borrarlo</h2>
   <p>La sesión dura 30 días o hasta que toques «Salir». Si querés que te demos de baja del portal, escribinos por <a href="https://wa.me/5491168499750">WhatsApp</a> y lo hacemos al momento.</p>
 
+  <h2>Tus derechos</h2>
+  <p>Podés pedirnos ver, corregir o borrar lo que tengamos tuyo, sin costo, por <a href="https://wa.me/5491168499750">WhatsApp</a>. En Argentina esto lo protege la Ley 25.326 de datos personales; el organismo de control es la Agencia de Acceso a la Información Pública.</p>
+
   <h2>Cambios</h2>
-  <p>Si cambiamos algo de esto, lo actualizamos en esta página. Última actualización: diciembre de 2026.</p>
+  <p>Si cambiamos algo de esto, lo actualizamos en esta página. Última actualización: enero de 2027. Mirá también los <a href="../terminos/">términos de uso</a>.</p>
 </main>
 </body>
 </html>

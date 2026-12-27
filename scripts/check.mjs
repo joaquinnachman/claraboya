@@ -4,6 +4,7 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SITIO } from '../sitio.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'dist');
@@ -37,6 +38,7 @@ for (const file of files) {
   if (!['.html', '.js', '.css', '.webmanifest', '.json'].includes(ext) && path.basename(file) !== '_redirects') continue;
   const text = await fs.readFile(file, 'utf8');
   const rel = '/' + path.relative(OUT, file).split(path.sep).join('/');
+  if (/claraboyaestudio\.netlify\.app/.test(text) && !SITIO.includes('netlify.app') && path.basename(file) !== '_redirects' && !text.includes('VIEJAS')) problems.push(`${rel}: quedó la dirección vieja escrita a mano (va {{SITIO}})`);
   const leftover = text.match(/\{\{[A-Z_]+\}\}/);
   if (leftover) problems.push(`${rel}: quedó ${leftover[0]} sin reemplazar`);
   if (ext !== '.html') continue;

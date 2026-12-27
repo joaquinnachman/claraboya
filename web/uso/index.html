@@ -67,6 +67,7 @@
       <div class="tile"><b id="tChat">0</b><span>abrieron el chat con «Grabala en Claraboya» (<em id="tAudio">0</em> mandaron el audio)</span></div>
       <div class="tile"><b id="tTurno">0</b><span>tocaron «Reservar» en los lugares libres de la semana</span></div>
     </div>
+    <section class="caja" aria-labelledby="wT"><h2 id="wT">La web del estudio</h2><ol class="barras" id="pags"></ol><h2>Toques en WhatsApp</h2><ol class="barras" id="was"></ol></section>
     <section class="caja" aria-labelledby="hT"><h2 id="hT">Por herramienta</h2><ol class="barras" id="herr"></ol></section>
     <section class="caja" aria-labelledby="dT"><h2 id="dT">Por día</h2><div class="dias" id="dias"></div><div class="dias__ejes"><span>1</span><span id="ultimoDia"></span></div></section>
     <section class="caja" aria-labelledby="pT"><h2 id="pT">Desde dónde</h2><ol class="barras" id="plat"></ol></section>
@@ -80,7 +81,8 @@
   var $ = function (id) { return document.getElementById(id); };
   var NOMBRES = { cliente: 'Portal de clientes', inicio: 'Inicio de la app', estudio: 'Estudio (app)', herramientas: 'Selector de herramientas', 'matriz-de-acordes': 'Matriz de acordes', 'brujula-armonica': 'Brújula armónica',
     'hoja-de-ruta': 'Hoja de ruta', 'rider-tecnico': 'Rider técnico', 'armador-de-setlists': 'Armador de setlists', 'calentamiento-vocal': 'Calentamiento vocal',
-    afinador: 'Afinador', metronomo: 'Metrónomo', 'buscador-de-bpm': 'Buscador de BPM', piano: 'Piano', 'grabador-de-ideas': 'Grabador de ideas', 'entrenamiento-de-oido': 'Entrenamiento de oído', reproductor: 'Reproductor' };
+    afinador: 'Afinador', metronomo: 'Metrónomo', 'buscador-de-bpm': 'Buscador de BPM', piano: 'Piano', 'grabador-de-ideas': 'Grabador de ideas', 'entrenamiento-de-oido': 'Entrenamiento de oído', reproductor: 'Reproductor', contanos: 'Contanos tu proyecto' };
+  var PAGS = { 'web-inicio': 'Página principal', 'web-grabacion': 'Grabación', 'web-mezcla-y-master': 'Mezcla y master a distancia', 'web-produccion': 'Producción', 'web-bajar': 'Bajar la app', herramientas: 'Desde las herramientas' };
   var PLAT = { web: 'Web', android: 'App Android', iphone: 'App iPhone', instalada: 'Web instalada' };
   var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -102,13 +104,15 @@
     $('tTurno').textContent = (acc.reservar || {}).total || 0;
     var herr = Object.keys(t.abrir).map(function (k) { return { n: NOMBRES[k] || k, v: t.abrir[k].total, d: t.abrir[k] }; }).sort(function (a, b) { return b.v - a.v; });
     barras($('herr'), herr, function (f) { return '<b>' + esc(f.n) + '</b><br>' + desglose(f.d); });
+    var filas = function (o, pre) { return Object.keys(o || {}).filter(function (k) { return k.indexOf(pre) === 0; }).map(function (k) { var n = pre === 'wa-' ? k.slice(3) : k; return { n: PAGS[n] || n, v: o[k].total }; }).sort(function (a, b) { return b.v - a.v; }); };
+    barras($('pags'), filas(t.paginas, 'web-')); barras($('was'), filas(acc, 'wa-'));
     barras($('plat'), Object.keys(PLAT).map(function (k) { return { n: PLAT[k], v: t.plataformas[k] || 0 }; }).sort(function (a, b) { return b.v - a.v; }));
     var y = Math.floor(mes / 12), m = mes % 12, nd = new Date(y, m + 1, 0).getDate(), max = 1, h = '';
     for (var d = 1; d <= nd; d++) max = Math.max(max, t.dias[('0' + d).slice(-2)] || 0);
     for (d = 1; d <= nd; d++) { var v = t.dias[('0' + d).slice(-2)] || 0; h += '<span tabindex="0" data-dia="' + d + '" data-v="' + v + '"><i style="height:' + (v / max * 100).toFixed(1) + '%"></i></span>'; }
     $('dias').innerHTML = h; $('ultimoDia').textContent = nd;
     $('datos').hidden = false;
-    $('estado').hidden = !!t.total; $('estado').textContent = t.total ? '' : 'Todavía no hay aperturas en este mes.';
+    var hay = t.total || Object.keys(t.paginas || {}).length; $('estado').hidden = !!hay; $('estado').textContent = hay ? '' : 'Todavía no hay aperturas en este mes.';
     $('datos').setAttribute('aria-busy', 'false');
   }
   function cargar() {

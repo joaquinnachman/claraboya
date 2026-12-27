@@ -32,6 +32,7 @@ import java.util.Set;
 public class AvisosJob extends JobService {
     static final int JOB = 7421;
     static final String PREFS = "cb_avisos", CANAL = "portal";
+    // Esta dirección sigue andando aunque la web tenga dominio propio (sitio.mjs): no hace falta cambiarla.
     static final String DIRECCION = "https://claraboyaestudio.netlify.app/api/portal/avisos";
     static final int MAX = 256 * 1024;
     private volatile Thread hilo;

@@ -6,7 +6,7 @@
 <script>!function(d,w){var s,a,L=location.search,q=/[?&]app=1(&|$)/.test(L),n=navigator,u=n.userAgent;try{s=w.sessionStorage;if(q||d.hasAttribute('data-app'))s.setItem('cbApp','1');if(/[?&]app=0(&|$)/.test(L))s.removeItem('cbApp')}catch(e){}a=d.hasAttribute('data-app')||q||!!w.Capacitor||!!(s&&s.getItem('cbApp')==='1');try{a=a||matchMedia('(display-mode: standalone)').matches||n.standalone===true}catch(e){}if(!a)return;d.setAttribute('data-app','');var v=document.querySelector('meta[name=viewport]');if(v){var c=v.content;if(c.indexOf('viewport-fit')<0)c+=', viewport-fit=cover';if(/iP(hone|ad|od)/.test(u)||/Mac/.test(u)&&n.maxTouchPoints>1)c+=', maximum-scale=1';v.content=c}var st=document.createElement('style');st.textContent='@view-transition{navigation:auto}';document.head.appendChild(st);function k(e,A){var t=s&&s.getItem('cbNav');if(!t&&A&&A.navigationType==='traverse'&&A.from&&A.entry&&A.entry.index<A.from.index)t='back';return t||'forward'}function z(t,y){if(t){t.types.add(y);[t.ready,t.finished,t.updateCallbackDone].forEach(function(p){p&&p.catch(function(){})})}}w.addEventListener('pageswap',function(e){z(e.viewTransition,k(e,e.activation))});w.addEventListener('pagereveal',function(e){z(e.viewTransition,k(e,w.navigation&&navigation.activation));try{s.removeItem('cbNav')}catch(x){}})}(document.documentElement,window)</script>
 <title>Rider técnico · Herramientas de producción | Claraboya Estudio</title>
 <meta name="description" content="Armá el rider técnico de tu banda: stage plot arrastrable, input list, monitores, backline y energía. Exportalo en PDF con tu logo. Gratis, de Claraboya Estudio.">
-<link rel="canonical" href="https://claraboyaestudio.netlify.app/herramientas/rider-tecnico/">
+<link rel="canonical" href="{{SITIO}}/herramientas/rider-tecnico/">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#1F2426">
 <meta property="og:type" content="website">
@@ -14,8 +14,8 @@
 <meta property="og:site_name" content="Claraboya Estudio">
 <meta property="og:title" content="Rider técnico · Herramientas de producción | Claraboya Estudio">
 <meta property="og:description" content="Armá el rider técnico de tu banda: stage plot arrastrable, input list, monitores, backline y energía. Exportalo en PDF con tu logo. Gratis, de Claraboya Estudio.">
-<meta property="og:url" content="https://claraboyaestudio.netlify.app/herramientas/rider-tecnico/">
-<meta property="og:image" content="https://claraboyaestudio.netlify.app/img/og.jpg">
+<meta property="og:url" content="{{SITIO}}/herramientas/rider-tecnico/">
+<meta property="og:image" content="{{SITIO}}/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../../favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="../../img/icon-32.png">
@@ -155,7 +155,7 @@
   /* en la app, arriba de la barra de abajo */
   html[data-app] .export-bar{ bottom:calc(var(--tab-bar) + var(--safe-b) + 8px); }
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Rider técnico — Claraboya Estudio", "url": "https://claraboyaestudio.netlify.app/herramientas/rider-tecnico/", "description": "Armá el rider técnico de tu banda: stage plot arrastrable, input list, monitores, backline y energía. Exportalo en PDF con tu logo. Gratis, de Claraboya Estudio.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Web", "inLanguage": "es-AR", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "ARS"}, "publisher": {"@id": "https://claraboyaestudio.netlify.app/#estudio", "@type": "LocalBusiness", "name": "Claraboya Estudio", "url": "https://claraboyaestudio.netlify.app/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Rider técnico — Claraboya Estudio", "url": "{{SITIO}}/herramientas/rider-tecnico/", "description": "Armá el rider técnico de tu banda: stage plot arrastrable, input list, monitores, backline y energía. Exportalo en PDF con tu logo. Gratis, de Claraboya Estudio.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Web", "inLanguage": "es-AR", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "ARS"}, "publisher": {"@id": "{{SITIO}}/#estudio", "@type": "LocalBusiness", "name": "Claraboya Estudio", "url": "{{SITIO}}/"}}</script>
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -227,14 +227,14 @@
       <button class="btn small ghost" type="button" id="langTextsReset">Volver a los textos del idioma</button>
     </details>
     <div class="grid-3" style="margin-bottom:14px;">
-      <div class="field"><label class="field-label">Proyecto / banda</label><input type="text" id="fBandName" placeholder="Nombre de la banda" autocomplete="off"></div>
-      <div class="field"><label class="field-label">Género</label><input type="text" id="fGenre" placeholder="Rock, pop, jazz..."></div>
-      <div class="field"><label class="field-label">Cantidad de integrantes</label><input type="text" id="fMembers" placeholder="4"></div>
+      <div class="field"><label class="field-label" for="fBandName">Proyecto / banda</label><input type="text" id="fBandName" placeholder="Nombre de la banda" autocomplete="off"></div>
+      <div class="field"><label class="field-label" for="fGenre">Género</label><input type="text" id="fGenre" placeholder="Rock, pop, jazz..."></div>
+      <div class="field"><label class="field-label" for="fMembers">Cantidad de integrantes</label><input type="text" id="fMembers" placeholder="4"></div>
     </div>
     <div class="grid-3" style="margin-bottom:14px;">
-      <div class="field"><label class="field-label">Contacto técnico</label><input type="text" id="fContactName" placeholder="Nombre"></div>
-      <div class="field"><label class="field-label">Teléfono / email</label><input type="text" id="fContactInfo" placeholder="11 1234-5678"></div>
-      <div class="field"><label class="field-label">Fecha del show</label><input type="text" id="fShowDate" placeholder="dd/mm/aaaa"></div>
+      <div class="field"><label class="field-label" for="fContactName">Contacto técnico</label><input type="text" id="fContactName" placeholder="Nombre"></div>
+      <div class="field"><label class="field-label" for="fContactInfo">Teléfono / email</label><input type="text" id="fContactInfo" placeholder="11 1234-5678"></div>
+      <div class="field"><label class="field-label" for="fShowDate">Fecha del show</label><input type="text" id="fShowDate" placeholder="dd/mm/aaaa"></div>
     </div>
     <div class="grid-2">
       <div class="field">
@@ -251,7 +251,7 @@
       <div class="field">
         <label class="field-label">Color de acento del PDF</label>
         <div class="color-row">
-          <input type="color" id="fAccentColor" value="#6E1618">
+          <input type="color" id="fAccentColor" aria-label="Color de acento del PDF" value="#6E1618">
           <span class="hint" style="margin:0;">Se usa en los encabezados del PDF. Cambialo si el proyecto tiene su propio color.</span>
         </div>
       </div>
@@ -335,12 +335,12 @@
   <section class="panel">
     <h2>Horarios y notas</h2>
     <div class="grid-3" style="margin-bottom:14px;">
-      <div class="field"><label class="field-label">Load-in</label><input type="text" id="fLoadIn" placeholder="18:00"></div>
-      <div class="field"><label class="field-label">Soundcheck</label><input type="text" id="fSoundcheck" placeholder="19:30"></div>
-      <div class="field"><label class="field-label">Duración del show</label><input type="text" id="fShowLength" placeholder="60 min"></div>
+      <div class="field"><label class="field-label" for="fLoadIn">Load-in</label><input type="text" id="fLoadIn" placeholder="18:00"></div>
+      <div class="field"><label class="field-label" for="fSoundcheck">Soundcheck</label><input type="text" id="fSoundcheck" placeholder="19:30"></div>
+      <div class="field"><label class="field-label" for="fShowLength">Duración del show</label><input type="text" id="fShowLength" placeholder="60 min"></div>
     </div>
     <div class="field">
-      <label class="field-label">Notas adicionales</label>
+      <label class="field-label" for="fNotes">Notas adicionales</label>
       <textarea id="fNotes" placeholder="Cualquier excepción o pedido puntual que no entre en las listas de arriba."></textarea>
     </div>
   </section>
@@ -407,6 +407,8 @@
       <a href="https://www.instagram.com/claraboya.estudio" target="_blank" rel="noopener">Instagram</a>
       <a href="https://linktr.ee/claraboyaestudio" target="_blank" rel="noopener">Linktree</a>
       <a href="https://cafecito.app/claraboyaestudio" target="_blank" rel="noopener">Invitanos un cafecito</a>
+      <a href="../../privacidad/">Privacidad</a>
+      <a href="../../terminos/">Términos</a>
     </nav>
   </div>
 </footer>
@@ -1012,34 +1014,34 @@
       tr.innerHTML = '<td class="col-num">'+(idx+1)+'</td>';
 
       var tdInstr = document.createElement('td');
-      var instrInput = document.createElement('input'); instrInput.type='text'; instrInput.value = row.instrument;
+      var instrInput = document.createElement('input'); instrInput.setAttribute('aria-label', 'Instrumento'); instrInput.type='text'; instrInput.value = row.instrument;
       instrInput.addEventListener('blur', function(){ row.instrument = instrInput.value; });
       tdInstr.appendChild(instrInput);
 
       var tdMic = document.createElement('td');
-      var micInput = document.createElement('input'); micInput.type='text'; micInput.value = row.mic; micInput.setAttribute('list','micSuggestions');
+      var micInput = document.createElement('input'); micInput.setAttribute('aria-label', 'Micrófono o DI'); micInput.type='text'; micInput.value = row.mic; micInput.setAttribute('list','micSuggestions');
       micInput.addEventListener('blur', function(){ row.mic = micInput.value; });
       tdMic.appendChild(micInput);
 
       var tdStand = document.createElement('td');
-      var standSelect = document.createElement('select');
+      var standSelect = document.createElement('select'); standSelect.setAttribute('aria-label', 'Pie');
       ['Ninguno','Alto','Bajo','Boom'].forEach(function(opt){ var o=document.createElement('option'); o.value=opt; o.textContent=opt; if (row.stand===opt) o.selected=true; standSelect.appendChild(o); });
       standSelect.addEventListener('change', function(){ row.stand = standSelect.value; });
       tdStand.appendChild(standSelect);
 
       var tdPhantom = document.createElement('td'); tdPhantom.className='col-check';
-      var phantomCb = document.createElement('input'); phantomCb.type='checkbox'; phantomCb.checked = !!row.phantom;
+      var phantomCb = document.createElement('input'); phantomCb.setAttribute('aria-label', 'Phantom'); phantomCb.type='checkbox'; phantomCb.checked = !!row.phantom;
       phantomCb.addEventListener('change', function(){ row.phantom = phantomCb.checked; });
       tdPhantom.appendChild(phantomCb);
 
       var tdProvided = document.createElement('td');
-      var provSelect = document.createElement('select');
+      var provSelect = document.createElement('select'); provSelect.setAttribute('aria-label', 'Quién lo pone');
       ['Banda','Venue'].forEach(function(opt){ var o=document.createElement('option'); o.value=opt; o.textContent=opt; if (row.providedBy===opt) o.selected=true; provSelect.appendChild(o); });
       provSelect.addEventListener('change', function(){ row.providedBy = provSelect.value; });
       tdProvided.appendChild(provSelect);
 
       var tdNotes = document.createElement('td');
-      var notesInput = document.createElement('input'); notesInput.type='text'; notesInput.value = row.notes;
+      var notesInput = document.createElement('input'); notesInput.setAttribute('aria-label', 'Notas'); notesInput.type='text'; notesInput.value = row.notes;
       notesInput.addEventListener('blur', function(){ row.notes = notesInput.value; });
       tdNotes.appendChild(notesInput);
 
@@ -1070,17 +1072,17 @@
       tr.innerHTML = '<td class="col-num">'+(idx+1)+'</td>';
 
       var tdWho = document.createElement('td');
-      var whoInput = document.createElement('input'); whoInput.type='text'; whoInput.value = row.who;
+      var whoInput = document.createElement('input'); whoInput.setAttribute('aria-label', 'Quién'); whoInput.type='text'; whoInput.value = row.who;
       whoInput.addEventListener('blur', function(){ row.who = whoInput.value; });
       tdWho.appendChild(whoInput);
 
       var tdContent = document.createElement('td');
-      var contentInput = document.createElement('input'); contentInput.type='text'; contentInput.value = row.content;
+      var contentInput = document.createElement('input'); contentInput.setAttribute('aria-label', 'Qué escucha'); contentInput.type='text'; contentInput.value = row.content;
       contentInput.addEventListener('blur', function(){ row.content = contentInput.value; });
       tdContent.appendChild(contentInput);
 
       var tdKind = document.createElement('td');
-      var kindSelect = document.createElement('select');
+      var kindSelect = document.createElement('select'); kindSelect.setAttribute('aria-label', 'Tipo de monitoreo');
       ['Wedge','IEM'].forEach(function(opt){ var o=document.createElement('option'); o.value=opt; o.textContent=opt; if (row.kind===opt) o.selected=true; kindSelect.appendChild(o); });
       kindSelect.addEventListener('change', function(){ row.kind = kindSelect.value; });
       tdKind.appendChild(kindSelect);
@@ -1104,23 +1106,23 @@
       var tr = document.createElement('tr'); tr.className='row-bg';
 
       var tdItem = document.createElement('td');
-      var itemInput = document.createElement('input'); itemInput.type='text'; itemInput.value = row.item;
+      var itemInput = document.createElement('input'); itemInput.setAttribute('aria-label', 'Equipo'); itemInput.type='text'; itemInput.value = row.item;
       itemInput.addEventListener('blur', function(){ row.item = itemInput.value; });
       tdItem.appendChild(itemInput);
 
       var tdProvided = document.createElement('td');
-      var provSelect = document.createElement('select');
+      var provSelect = document.createElement('select'); provSelect.setAttribute('aria-label', 'Quién lo pone');
       ['Banda','Venue'].forEach(function(opt){ var o=document.createElement('option'); o.value=opt; o.textContent=opt; if (row.providedBy===opt) o.selected=true; provSelect.appendChild(o); });
       provSelect.addEventListener('change', function(){ row.providedBy = provSelect.value; });
       tdProvided.appendChild(provSelect);
 
       var tdQty = document.createElement('td');
-      var qtyInput = document.createElement('input'); qtyInput.type='text'; qtyInput.value = row.qty; qtyInput.style.width='50px';
+      var qtyInput = document.createElement('input'); qtyInput.setAttribute('aria-label', 'Cantidad'); qtyInput.type='text'; qtyInput.value = row.qty; qtyInput.style.width='50px';
       qtyInput.addEventListener('blur', function(){ row.qty = qtyInput.value; });
       tdQty.appendChild(qtyInput);
 
       var tdNotes = document.createElement('td');
-      var notesInput = document.createElement('input'); notesInput.type='text'; notesInput.value = row.notes;
+      var notesInput = document.createElement('input'); notesInput.setAttribute('aria-label', 'Notas'); notesInput.type='text'; notesInput.value = row.notes;
       notesInput.addEventListener('blur', function(){ row.notes = notesInput.value; });
       tdNotes.appendChild(notesInput);
 

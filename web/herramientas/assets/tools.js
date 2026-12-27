@@ -32,7 +32,7 @@
       var pl = usoPlataforma(), local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
       if (local && pl !== 'android') return;   // la APK se sirve desde https://localhost; en la compu de desarrollo, no
       datos.p = pl;
-      var url = pl === 'android' ? 'https://claraboyaestudio.netlify.app/api/uso' : '/api/uso', cuerpo = JSON.stringify(datos);
+      var url = pl === 'android' ? '{{SITIO}}/api/uso' : '/api/uso', cuerpo = JSON.stringify(datos);
       if (navigator.sendBeacon && navigator.sendBeacon(url, new Blob([cuerpo], { type: 'text/plain' }))) return;
       if (window.fetch) fetch(url, { method: 'POST', body: cuerpo, keepalive: true, mode: 'no-cors', headers: { 'Content-Type': 'text/plain' } }).catch(function () {});
     } catch (e) { /* nada: contar nunca puede romper nada */ }
@@ -40,6 +40,29 @@
   window.CBUso = function (accion) { usoEnviar({ e: 'accion', a: String(accion || '') }); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { usoEnviar({ e: 'abrir', h: TOOL }); });
   else usoEnviar({ e: 'abrir', h: TOOL });
+
+  if (!document.documentElement.hasAttribute('data-pagina')) document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a[href^="https://wa.me/5491168499750"]')) window.CBUso('wa-herramientas');
+  });
+
+  /* ---------- mudanza de dirección ----------
+     Si la web cambió de dominio (sitio.mjs) y alguien entra por el viejo: sin nada guardado, pasa derecho al nuevo;
+     con cosas guardadas (que quedan atadas a la dirección vieja), se le avisa para que se lleve una copia. */
+  (function () {
+    var VIEJAS = '{{ANTERIORES}}', SITIO = '{{SITIO}}';
+    if (window.Capacitor || !Array.isArray(VIEJAS) || VIEJAS.indexOf(location.origin) < 0) return;
+    var hay = true;
+    try { hay = localStorage.length > 0; } catch (e) { hay = false; }
+    var nueva = SITIO + location.pathname + location.search + location.hash;
+    if (!hay) { location.replace(nueva); return; }
+    document.addEventListener('DOMContentLoaded', function () {
+      var d = document.createElement('aside');
+      d.className = 'cb-mudanza'; d.setAttribute('aria-label', 'Cambiamos de dirección');
+      d.innerHTML = '<p><b>Nos mudamos a ' + SITIO.replace('https://', '') + '.</b> Lo que guardaste acá no pasa solo: bajate una copia y recuperala allá, en Estudio. Las tomas del Grabador de ideas bajalas aparte.</p>' +
+        '<p class="cb-mudanza__b"><a class="btn small" href="/app/estudio/?app=1#datos">1. Bajar mi copia</a><a class="btn small ghost" href="' + SITIO + '/app/estudio/?app=1#datos">2. Ir a la nueva</a></p>';
+      document.body.insertBefore(d, document.body.firstChild);
+    });
+  })();
 
   /* ---------- almacenamiento ---------- */
   var hasLS = (function () {

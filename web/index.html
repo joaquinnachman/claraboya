@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="es-AR">
+<html lang="es-AR" data-pagina="web-inicio">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Claraboya Estudio | Estudio de grabación en Vicente López, Zona Norte</title>
 <meta name="description" content="Estudio de grabación en Vicente López, Zona Norte (Buenos Aires). Grabación, producción musical, mezcla, masterización y música original. También mezcla y master a distancia. Escribinos por WhatsApp.">
-<link rel="canonical" href="https://claraboyaestudio.netlify.app/">
+<link rel="canonical" href="{{SITIO}}/">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#1F2426">
 
@@ -14,8 +14,8 @@
 <meta property="og:site_name" content="Claraboya Estudio">
 <meta property="og:title" content="Claraboya Estudio · Estudio de grabación en Vicente López">
 <meta property="og:description" content="Grabación, producción, mezcla, master y música original. Escribinos por WhatsApp.">
-<meta property="og:url" content="https://claraboyaestudio.netlify.app/">
-<meta property="og:image" content="https://claraboyaestudio.netlify.app/img/og.jpg">
+<meta property="og:url" content="{{SITIO}}/">
+<meta property="og:image" content="{{SITIO}}/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -37,12 +37,12 @@
   "@graph": [
     {
       "@type": "LocalBusiness",
-      "@id": "https://claraboyaestudio.netlify.app/#estudio",
+      "@id": "{{SITIO}}/#estudio",
       "name": "Claraboya Estudio",
       "description": "Estudio de grabación, producción musical, mezcla y masterización en Vicente López, Buenos Aires. También mezcla y master a distancia.",
-      "url": "https://claraboyaestudio.netlify.app/",
-      "image": "https://claraboyaestudio.netlify.app/img/og.jpg",
-      "logo": "https://claraboyaestudio.netlify.app/img/icon-512.png",
+      "url": "{{SITIO}}/",
+      "image": "{{SITIO}}/img/og.jpg",
+      "logo": "{{SITIO}}/img/icon-512.png",
       "telephone": "+54 9 11 6849-9750",
       "address": {
         "@type": "PostalAddress",
@@ -483,6 +483,8 @@
       <a href="https://www.instagram.com/claraboya.estudio" target="_blank" rel="noopener">Instagram</a>
       <a href="https://linktr.ee/claraboyaestudio" target="_blank" rel="noopener">Linktree</a>
       <a href="https://wa.me/5491168499750" target="_blank" rel="noopener">WhatsApp</a>
+      <a href="privacidad/">Privacidad</a>
+      <a href="terminos/">Términos</a>
     </nav>
   </div>
 </footer>
@@ -496,5 +498,6 @@
 </svg>
 
 <script src="main.js" defer></script>
+<script src="contar.js" defer></script>
 </body>
 </html>
