@@ -17,7 +17,7 @@ catch { console.error('Falta dist/: corré antes node scripts/build.mjs'); proce
 
 const SKIP = [
   /^descargas\//, /^bajar\//, /^escuchar\//, /^uso\//, /^_headers$/, /^_redirects$/, /^sw\.js$/, /^404\.html$/, /^robots\.txt$/, /^sitemap\.xml$/,
-  /^index\.html$/, /^style\.css$/, /^main\.js$/, /^contar\.js$/, /^servicio\.css$/, /^(grabacion|mezcla-y-master|produccion)\//,
+  /^index\.html$/, /^style\.css$/, /^main\.js$/, /^contar\.js$/, /^temas\.js$/, /^servicio\.css$/, /^(grabacion|mezcla-y-master|produccion)\//,
   /^img\/(?!(logo|app-|icon-|favicon))/   // de img/ solo logo e íconos
 ];
 

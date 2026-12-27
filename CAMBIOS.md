@@ -4,6 +4,7 @@ Una sola versión para todo: la web, las herramientas y las apps.
 La versión vive en el archivo `VERSION`. Lo nuevo se anota en "Próxima versión" y sale los lunes.
 
 ## Próxima versión
+- Tres páginas nuevas en la web: Grabación, Mezcla y master a distancia y Producción, con temas para escuchar y preguntas de cada una.
 - La web quedó lista para pasar a un dominio propio: cuando esté comprado, se cambia en un solo lugar y las apps ya instaladas siguen andando.
 - Términos de uso nuevos, y la página de privacidad ahora cuenta todo lo que usan la web, la app y las herramientas.
 - Se cuentan, sin datos de nadie, las visitas a la web del estudio y los toques en WhatsApp. Se ven en la página de uso.

@@ -684,3 +684,6 @@ button { font: inherit; color: inherit; }
   .cinta { overflow-x: auto; }
 }
 .footer .ver { font-variant-numeric: tabular-nums; }
+
+.panel__mas { display: inline-block; margin: 18px 0 0 22px; font-size: .92rem; font-weight: 600; color: var(--soft); text-underline-offset: 5px; }
+.panel__mas:hover { color: var(--paper); }

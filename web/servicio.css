@@ -1,0 +1,36 @@
+/* Páginas de cada servicio (grabacion/, mezcla-y-master/, produccion/). Se suma a style.css. */
+.sv { padding-top: 84px; }
+.sv__hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(24px, 5vw, 72px); align-items: center; padding-bottom: clamp(32px, 4.5vw, 56px); }
+.sv__volver { display: inline-block; padding: 8px 0; margin-bottom: 10px; color: var(--soft); font-size: .88rem; font-weight: 600; text-underline-offset: 4px; }
+.sv__hero h1 { font: 400 clamp(3.1rem, 6.4vw, 5.6rem)/.9 var(--display); margin-bottom: 20px; }
+.sv__hero p { color: var(--soft); font-size: 1.05rem; max-width: 46ch; }
+.sv__hero .hero__actions { margin-top: 26px; }
+/* la foto se ve por los dos vidrios de arriba del logo */
+.sv__foto { position: relative; aspect-ratio: 5 / 4; }
+.sv__foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 50%); }
+.sv__foto img:first-child { clip-path: polygon(0 5%, 45.5% 2%, 51% 98%, 7% 95%); }
+.sv__foto img:last-child { clip-path: polygon(48% 2%, 90% 0, 100% 100%, 53.5% 98%); }
+.sv__sec { padding: clamp(28px, 4vw, 48px) 0; border-top: 1px solid var(--line); }
+.sv__dos { display: grid; grid-template-columns: 1fr 1fr; gap: 24px clamp(28px, 5vw, 72px); align-items: start; }
+.sv__dos .h2 { margin-bottom: 12px; }
+.sv__dos p { color: var(--soft); max-width: 54ch; }
+.sv__lista { list-style: none; display: grid; }
+.sv__lista li { padding: 11px 0; border-top: 1px solid var(--line); color: var(--soft); }
+.sv__lista li:first-child { border-top: 0; padding-top: 2px; }
+.sv__lista b { color: var(--paper); font-weight: 600; }
+.sv .distancia__steps { margin: 4px 0 0; }
+.sv .tracks, .sv .sala { margin-top: 0; }
+.sv__otros { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: baseline; }
+.sv__otros a { font: 400 1.6rem/1.1 var(--display); letter-spacing: .02em; text-decoration-color: var(--bordo-2); text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.sv__cierre { background: var(--bordo); padding: clamp(32px, 4.5vw, 56px) 0; }
+.sv__cierre .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 40px; }
+.sv__cierre h2 { font: 400 clamp(2.8rem, 6vw, 4.8rem)/.9 var(--display); }
+.sv__cierre p { margin-top: 10px; color: rgba(242,242,242,.86); max-width: 44ch; }
+.sv__cierre .btn { background: var(--paper); color: var(--bordo); }
+.sv__cierre .btn:hover { background: #fff; }
+@media (max-width: 799px) {
+  .sv { padding-top: 70px; }
+  .sv__hero, .sv__dos { grid-template-columns: minmax(0, 1fr); }
+  .sv__foto { aspect-ratio: 3 / 2; }
+  .sv__sec .faq { grid-template-columns: 1fr; }
+}
