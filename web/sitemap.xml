@@ -2,19 +2,19 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>{{SITIO}}/</loc>
-    <lastmod>2027-01-04</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>{{SITIO}}/grabacion/</loc>
-    <lastmod>2027-01-04</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>{{SITIO}}/mezcla-y-master/</loc>
-    <lastmod>2027-01-04</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>{{SITIO}}/produccion/</loc>
-    <lastmod>2027-01-04</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>{{SITIO}}/contanos/</loc>
@@ -78,14 +78,14 @@
   </url>
   <url>
     <loc>{{SITIO}}/bajar/</loc>
-    <lastmod>2027-01-04</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>{{SITIO}}/privacidad/</loc>
-    <lastmod>2027-01-04</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>{{SITIO}}/terminos/</loc>
-    <lastmod>2027-01-04</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
 </urlset>
