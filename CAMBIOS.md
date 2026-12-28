@@ -3,7 +3,7 @@
 Una sola versión para todo: la web, las herramientas y las apps.
 La versión vive en el archivo `VERSION`. Lo nuevo se anota en "Próxima versión" y sale los lunes.
 
-## Próxima versión
+## 7.7.1 — 28/12/2026
 - «Contanos tu proyecto»: cada consulta también le llega al estudio por mail.
 
 ## 7.7.0 — 28/12/2026
