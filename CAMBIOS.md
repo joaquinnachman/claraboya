@@ -3,6 +3,9 @@
 Una sola versión para todo: la web, las herramientas y las apps.
 La versión vive en el archivo `VERSION`. Lo nuevo se anota en "Próxima versión" y sale los lunes.
 
+## Próxima versión
+- «Contanos tu proyecto»: cada consulta también le llega al estudio por mail.
+
 ## 7.7.0 — 28/12/2026
 - Tres páginas nuevas en la web: Grabación, Mezcla y master a distancia y Producción, con temas para escuchar y preguntas de cada una.
 - La web quedó lista para pasar a un dominio propio: cuando esté comprado, se cambia en un solo lugar y las apps ya instaladas siguen andando.

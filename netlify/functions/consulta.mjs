@@ -27,6 +27,13 @@ export function validar(d) {
 const cors = (req) => { const o = req.headers.get('origin'); return ORIGENES.has(o) ? { 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Headers': 'Content-Type', Vary: 'Origin' } : {}; };
 const json = (req, d, status = 200) => Response.json(d, { status, headers: { 'Cache-Control': 'no-store', ...cors(req) } });
 
+// Aviso por mail: la consulta se copia al formulario «consulta» de Netlify (el que está escondido en web/contanos/), que la manda por mail.
+// A qué dirección llega se elige en Netlify, no acá. Si falla o está apagado no pasa nada: la consulta ya quedó en la planilla.
+export async function porMail(c, base = process.env.URL) {
+  if (!base) return;
+  const cuerpo = new URLSearchParams({ 'form-name': 'consulta', subject: 'Consulta nueva: ' + c.nombre, nombre: c.nombre, contacto: c.contacto, que: c.que, instrumentos: c.instrumentos, temas: c.temas, cuando: c.cuando, referencias: c.referencias, detalle: c.detalle, origen: c.origen });
+  await fetch(base.replace(/^http:/, 'https:') + '/contanos/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: cuerpo.toString(), redirect: 'manual', signal: AbortSignal.timeout(4000) });
+}
 export function crear(store, E = entorno()) {
   return async (req, ctx) => {
     try {
@@ -47,7 +54,7 @@ export function crear(store, E = entorno()) {
       const lista = await clientes(E), id = crypto.randomUUID();
       if (!lista.ajustes.actividad) return json(req, { error: 'No se pudo mandar. Escribinos por WhatsApp.' }, 503);
       await anotar(store, E, lista.ajustes.actividad, 'Consultas', [id, fechaHora(), c.nombre, c.contacto, c.que, c.instrumentos, c.temas, c.referencias, c.cuando, c.detalle, c.origen, '']);
-      try { await avisar(store, E.vapid, 'estudio', E.admins, { titulo: 'Consulta nueva: ' + c.nombre, texto: c.que + (c.instrumentos ? ' · ' + c.instrumentos : '') }, 'consulta-' + id); } catch { /* ya quedó anotada */ }
+      await Promise.allSettled([porMail(c), avisar(store, E.vapid, 'estudio', E.admins, { titulo: 'Consulta nueva: ' + c.nombre, texto: c.que + (c.instrumentos ? ' · ' + c.instrumentos : '') }, 'consulta-' + id)]);   // si falla un aviso, la consulta ya quedó anotada
       return json(req, { ok: true });
     } catch { return json(req, { error: 'No se pudo mandar. Escribinos por WhatsApp.' }, 500); }
   };

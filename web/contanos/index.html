@@ -49,6 +49,8 @@
   <div id="ida">
     <h1>Contanos tu proyecto</h1>
     <p>Son unas preguntas cortas. Con eso te respondemos nosotros, Joaquín o Adrián, con algo concreto.</p>
+    <!-- Molde del aviso por mail: Netlify lo lee al publicar y lo completa /api/consulta. No se ve ni se usa desde la página. -->
+    <form name="consulta" data-netlify="true" netlify-honeypot="trampa" hidden aria-hidden="true"><input type="hidden" name="subject" data-remove-prefix value="Consulta nueva"><input name="nombre"><input name="contacto"><input name="que"><input name="instrumentos"><input name="temas"><input name="cuando"><input name="referencias"><textarea name="detalle"></textarea><input name="origen"><input name="trampa"></form>
     <form id="f" novalidate>
       <fieldset><legend>¿Qué querés hacer?</legend><div class="co__o">
         <label><input type="radio" name="que" value="voz"><span>Grabar mi voz o un instrumento sobre una pista</span></label>

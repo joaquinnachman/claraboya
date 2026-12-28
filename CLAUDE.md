@@ -93,6 +93,7 @@ Dueño: Joaquín Nachman. Es la fuente única: de acá salen la web, la web inst
   - Variables en Netlify (nunca en el repo): PORTAL_GOOGLE_CLIENT_ID, PORTAL_SA (JSON de la cuenta de servicio en base64), PORTAL_SECRET, PORTAL_SHEET_ID, PORTAL_ADMINS, PORTAL_VAPID. Sin ellas (o con el portal cerrado) `/api/portal/estado` da `listo:false` y no aparece ningún cartel; `configurado` dice si se puede entrar como admin.
   - Carteles: «Soy cliente» en la barra de la web y «¿Sos cliente de Claraboya? Entrá acá» en Estudio (con archivos nuevos si ya entró). Privacidad y uso en `web/privacidad/`.
 - «Contanos tu proyecto» (`web/contanos/` + `netlify/functions/consulta.mjs`): formulario abierto que va a la pestaña «Consultas» de la planilla de actividad y de ahí a Oficina. `?de=pauta` o `?de=ig` para saber de dónde vino. Sin precios.
+  - Aviso por mail: `porMail()` copia la consulta al formulario «consulta» de Netlify (molde escondido en `web/contanos/index.html`), que manda el mail. Tiene que estar prendida la detección de formularios y puesta la dirección en Forms → Submission notifications.
 - `web/sw.js`: service worker. Con internet pide todo a la red; sin internet sirve la copia guardada.
 - `app/`: la APK (Capacitor 6). `scripts/build-app.mjs` arma `app/www` desde `dist/`:
   marca las páginas con `data-app data-native` y cambia los links `carpeta/` por `carpeta/index.html`
