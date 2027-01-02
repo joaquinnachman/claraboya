@@ -8,7 +8,7 @@ La web de Claraboya Estudio y sus herramientas para músicos, en un solo lugar.
 ## Cómo se actualiza
 1. Los cambios se suben a la rama `proxima` y se anotan en `CAMBIOS.md`, en "Próxima versión".
 2. Cada cambio arma una APK de prueba (Releases → "prueba") para probarla antes que nadie.
-3. Los lunes a las 9 sale todo junto, solo: APK oficial, web nueva y la AirMix del momento.
+3. Los lunes a las 9 sale todo junto, solo: APK oficial, web nueva y la OnMix del momento.
    Si hace falta antes: Actions → "Publicar versión" → Run workflow.
 4. La app avisa en el Inicio cuando hay una versión nueva. La web instalada se actualiza sola.
 

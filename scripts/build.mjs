@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Arma la web publicable en dist/ a partir de web/.
    - Estampa la versión del archivo VERSION en todas las páginas ({{VERSION}}).
-   - Trae la última versión publicada de AirMix desde GitHub ({{AIRMIX_VERSION}}, {{AIRMIX_SIZE}}).
+   - Trae la última versión publicada de OnMix (antes AirMix; el repo y el archivo siguen con el nombre viejo) desde GitHub ({{AIRMIX_VERSION}}, {{AIRMIX_SIZE}}).
    - Completa el service worker con la lista de archivos para usar sin internet y una huella del build.
    Lo corre Netlify en cada publicación (ver netlify.toml) y GitHub Actions para comprobar.
    Sin dependencias: Node 18 o superior. */
@@ -151,6 +151,6 @@ await fs.writeFile(path.join(OUT, 'version.json'), JSON.stringify({
 
 console.log(`Claraboya ${VERSION} (build ${BUILD})`);
 console.log(`  ${all.length} archivos, ${precache.length} guardados para usar sin internet`);
-console.log(`  AirMix: ${airmix.ok ? airmix.version + ' · ' + airmix.size : 'no se pudo consultar GitHub, queda el texto genérico'}`);
+console.log(`  OnMix: ${airmix.ok ? airmix.version + ' · ' + airmix.size : 'no se pudo consultar GitHub, queda el texto genérico'}`);
 console.log(`  App Claraboya: ${app.ok ? app.version + ' · ' + app.size : 'todavía sin Release (o GitHub no respondió)'}`);
 console.log(`  Claraboya Grab: ${grab.ok ? grab.version + ' · ' + grab.size : 'todavía sin Release (o GitHub no respondió)'}`);

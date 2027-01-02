@@ -3,7 +3,7 @@ name: Publicar versión
 # Los lunes a las 8:47 (hora de Argentina) sale todo lo que se juntó en "proxima":
 # 1. se fija el número de versión y se cierra la entrada de CAMBIOS.md,
 # 2. se arma la APK oficial y se publica como Release,
-# 3. "proxima" pasa a "main" y Netlify publica la web (que ya apunta a la APK nueva y a la AirMix vigente).
+# 3. "proxima" pasa a "main" y Netlify publica la web (que ya apunta a la APK nueva y a la OnMix vigente).
 # También se puede correr a mano desde la pestaña Actions ("Run workflow").
 on:
   schedule:

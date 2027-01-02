@@ -517,6 +517,8 @@ label.field-label, .field-label {
 }
 .app-card .hub-card__num { color: rgba(242,242,242,0.75); }
 .app-card .hub-card__name { margin: 0; }
+.app-card .app-card__name { display: flex; align-items: center; gap: 12px; }
+.app-card__name img { flex: none; width: 48px; height: 48px; }
 .app-card .hub-card__short, .app-card .hub-card__feats li { color: rgba(242,242,242,0.88); }
 .app-card .hub-card__feats li::before { background: var(--paper); }
 .app-card__meta { margin: 4px 0 0; font-size: 0.78rem; color: rgba(242,242,242,0.7); line-height: 1.5; }

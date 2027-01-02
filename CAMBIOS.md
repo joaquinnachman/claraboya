@@ -3,6 +3,9 @@
 Una sola versión para todo: la web, las herramientas y las apps.
 La versión vive en el archivo `VERSION`. Lo nuevo se anota en "Próxima versión" y sale los lunes.
 
+## Próxima versión
+- AirMix ahora se llama OnMix, con ícono nuevo. Es la misma app: se instala encima y no se pierde nada.
+
 ## 7.7.1 — 28/12/2026
 - «Contanos tu proyecto»: cada consulta también le llega al estudio por mail.
 

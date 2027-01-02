@@ -19,7 +19,7 @@ Dueño: Joaquín Nachman. Es la fuente única: de acá salen la web, la web inst
   3. pasa `proxima` a `main` y Netlify publica la web.
 - Ojo: GitHub corre lo programado (y el botón "Run workflow") con la versión de los workflows que está en `main`.
   Un cambio en `publicar.yml` o `app.yml` recién vale para los lunes cuando llega a `main`.
-- La web toma, al publicarse, la AirMix vigente en ese momento (`_redirects` y textos), así cambia una vez por semana con todo lo demás.
+- La web toma, al publicarse, la OnMix vigente en ese momento (`_redirects` y textos), así cambia una vez por semana con todo lo demás.
 - Cada push a `proxima` arma una APK de prueba (Release `prueba`, preliminar). No llega a la web ni a nadie más.
 - Antes de subir: `node scripts/build.mjs && node scripts/check.mjs && node scripts/build-app.mjs` tiene que dar ok.
 - Probar en tamaño celular (375 px), tablet y compu, en la web común y en modo app (`?app=1`), sin errores en la consola.
@@ -104,11 +104,14 @@ Dueño: Joaquín Nachman. Es la fuente única: de acá salen la web, la web inst
     También escribe el logo de adentro de la app (`web/img/app-logo.svg`, en Inicio y Estudio) y la pantalla de carga de la APK (`app/assets/splash*.png`).
     Toda la app usa el vúmetro; la web del estudio y el sticker siguen con la claraboya sola.
     En la app, `initVumetro()` (app.js) pone el SVG adentro de la página y cada 7 a 13 s lo hace moverse un par de segundos (también al tocarlo) y vuelve a quedar como el ícono; usa los `data-` que escribe `iconos.py` y no se mueve con «reducir movimiento».
-  - `app/keystore/claraboya.jks`: llave de firma, pública (mismo criterio que AirMix). No cambiarla: si cambia, hay que desinstalar para actualizar.
+  - `app/keystore/claraboya.jks`: llave de firma, pública (mismo criterio que OnMix). No cambiarla: si cambia, hay que desinstalar para actualizar.
 - La APK la arma GitHub Actions (`.github/workflows/app.yml`); no hay SDK de Android local.
   Maven Central a veces devuelve 429: la compilación busca primero en el espejo de Google, guarda las piezas en caché y reintenta hasta 3 veces.
 
-## AirMix
+## OnMix (antes AirMix)
+- Cambió de nombre el 01/01/2027. Siguen diciendo «airmix» a propósito: el repo, el link `/descargas/airmix.apk` (no cambiarlo nunca: está compartido), el archivo `AirMix.apk` del Release y las claves `AIRMIX_*` de `build.mjs`.
+- El Release se llama «OnMix (antes AirMix X.Y.Z) · build N»: `latestRelease` toma el primer número con puntos, así que el build no molesta.
+- Ícono: `web/img/app-onmix.png`, sale de `tools/logo/icon-preview.png` de su repo. Si cambia allá, copiarlo de nuevo a 192 px y con las esquinas transparentes (el original las trae blancas).
 - Vive en su propio repo (`joaquinnachman/airmix`, apps nativas Kotlin + Swift). No se copia acá.
 - En la app aparece entre las herramientas, pero se baja aparte (es otra app).
 - La web toma su último Release al publicarse cada lunes: descarga, versión y peso.
@@ -116,7 +119,7 @@ Dueño: Joaquín Nachman. Es la fuente única: de acá salen la web, la web inst
 ## Claraboya Grab
 - Plugin VST3 para Cubase en Windows (y programa suelto), en su propio repo (`joaquinnachman/claraboyagrab`). No se copia acá.
 - Cada push a su `main` publica un Release con `ClaraboyaGrab-Windows.zip`; la web lo toma al publicarse cada lunes
-  (`/descargas/claraboya-grab.zip`, versión y peso), igual que AirMix.
+  (`/descargas/claraboya-grab.zip`, versión y peso), igual que OnMix.
 - Aparece en la app y en la web para todos (decisión de Joaquín), siempre con la aclaración de que es para escuchar referencias.
 
 ## Lo que NO va acá

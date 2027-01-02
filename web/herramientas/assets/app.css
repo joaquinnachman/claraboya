@@ -201,6 +201,8 @@ html.cb-inv-on .wa-dock { bottom: calc(var(--cb-inv-h, 64px) + 26px); }
   background: rgba(116, 2, 3, 0.55); color: #F4C9CA;
 }
 .tile__icon svg { width: 24px; height: 24px; }
+.tile__icon--img { background: none; box-shadow: none; }
+.tile__icon--img img { display: block; width: 100%; height: 100%; }
 .tile__name { font-weight: 700; font-size: 15px; line-height: 1.2; }
 .tile__short { margin-top: -6px; font-size: 12.5px; line-height: 1.35; color: rgba(242, 242, 242, 0.62); }
 .tile--wide { grid-column: 1 / -1; flex-direction: row; align-items: center; min-height: 0; }
